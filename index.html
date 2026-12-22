@@ -244,7 +244,7 @@ const route=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'acc
  document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v==v));
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n==v));scrollTo(0,0);};
 addEventListener('hashchange',route);route();
-try{if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});}catch(_){}
+try{if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(_){}
 }
 </script>
 </body>
