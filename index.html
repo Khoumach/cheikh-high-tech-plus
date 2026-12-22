@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CHEIKH HIGH-TECH PLUS</title>
+<meta name="claude:search" content="Application vitrine d'un studio créatif digital : vidéos à regarder en plein écran, galerie d'affiches, tarifs, et assistant automatique qui répond sur les prix, prend les commandes et donne des astuces, avec envoi sur WhatsApp. Fond nuit, accents or et bleu, onglets en bas comme une appli mobile.">
+<meta name="description" content="CHEIKH HIGH-TECH PLUS · Studio créatif digital au Sénégal : vidéos pub, affiches, branding, documentaires animés en wolof.">
+<meta name="theme-color" content="#04060C">
+<link rel="icon" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon512.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04060C;--bg2:#0B1020;--card:#111829;--ink:#F4F6FB;--mute:#A9B3C7;--gold:#F5B814;--blue:#1E8CFF;--line:#1E2740}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,system-ui,sans-serif;font-weight:900;line-height:1.05;margin:0}
+a{color:inherit}img{max-width:100%;display:block}
+main{max-width:1100px;margin:0 auto;padding:0 max(16px,4vw) 110px}
+section[data-v]{display:none}section[data-v].on{display:block}
+header{display:flex;align-items:center;gap:12px;max-width:1100px;margin:0 auto;padding:14px max(16px,4vw)}
+header img{width:40px;height:40px;border-radius:50%}
+header b{font-family:Montserrat;font-weight:900;font-size:17px;color:var(--gold)}
+header span{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;padding:12px 0 28px;background:radial-gradient(60% 70% at 70% 40%,rgba(30,140,255,.22),transparent 70%)}
+.hero .logo{width:min(100%,420px);margin:0 auto;filter:drop-shadow(0 0 40px rgba(245,184,20,.25))}
+.hero h1{font-size:clamp(32px,6vw,52px)}
+.hero p{color:var(--mute);font-size:17px;max-width:30em;margin:14px 0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:14px;font:800 16px Montserrat,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.wa{background:#25D366;color:#04130A}.gold{background:var(--gold);color:#1A1200}.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.num{font-size:14px;color:var(--mute);margin-top:10px}
+h2{font-size:clamp(26px,4.4vw,38px);margin:26px 0 6px}
+.sub{color:var(--mute);margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:8px 0 6px}
+.stats div{background:var(--card);border-radius:16px;padding:16px}
+.stats b{display:block;font:900 clamp(24px,5vw,40px) Montserrat;color:var(--gold)}
+.stats span{font-size:14px;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:600 15px Poppins;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--gold);color:#1A1200;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.vid{position:relative;border:0;padding:0;background:var(--card);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left;color:var(--ink)}
+.vid img{aspect-ratio:9/16;width:100%;object-fit:cover}
+.vid i{position:absolute;top:50%;left:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(4,6,12,.6);border:2px solid var(--gold)}
+.vid i::after{content:"";position:absolute;left:21px;top:15px;border-left:16px solid var(--gold);border-top:11px solid transparent;border-bottom:11px solid transparent}
+.vid span{position:absolute;inset:auto 0 0 0;padding:28px 10px 10px;background:linear-gradient(transparent,rgba(4,6,12,.95));font:600 14px/1.25 Poppins}
+.vid small{display:block;color:var(--gold);font-size:12px;font-weight:600}
+.aff{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.aff button{border:0;padding:0;background:var(--card);border-radius:14px;overflow:hidden;cursor:pointer;color:var(--ink);text-align:left}
+.aff img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.aff span{display:block;padding:8px 10px;font:600 14px Poppins}
+.aff .wide{grid-column:1/-1}.aff .wide img{aspect-ratio:1640/624}
+.price{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.price article{background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line)}
+.price article.pk{border-color:var(--gold);background:linear-gradient(160deg,#1a1606,var(--card) 60%)}
+.price h3{font-size:20px}.price .p{font:900 34px Montserrat;color:var(--gold)}
+.price p{margin:0;color:var(--mute);font-size:15px;flex:1}
+.price .tag{align-self:flex-start;font:700 12px Poppins;color:#1A1200;background:var(--gold);padding:3px 10px;border-radius:999px}
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:10px}
+.about ul{padding:0;margin:0;list-style:none;display:grid;gap:10px}
+.about li{background:var(--card);border-radius:14px;padding:14px 16px}
+.about li b{color:var(--gold);font-family:Montserrat;font-weight:800}
+.quote{font:800 clamp(22px,4vw,30px)/1.2 Montserrat;color:var(--gold);margin:6px 0 14px}
+/* assistant */
+#chat{display:flex;flex-direction:column;height:calc(100dvh - 180px);min-height:420px;background:var(--bg2);border-radius:18px;border:1px solid var(--line);overflow:hidden;max-width:720px}
+#chat .top{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+#chat .top img{width:38px;height:38px;border-radius:50%}
+#chat .top b{font-family:Montserrat;font-weight:800}
+#chat .top small{display:block;color:var(--mute);font-size:13px}
+#log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:10px 14px;border-radius:16px;white-space:pre-line;font-size:15px}
+.m.b{background:var(--card);border-top-left-radius:4px;align-self:flex-start}
+.m.u{background:var(--gold);color:#1A1200;border-top-right-radius:4px;align-self:flex-end;font-weight:500}
+.m a.btn{margin-top:8px;min-height:44px;font-size:15px}
+#quick{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;scrollbar-width:none;border-top:1px solid var(--line)}
+#quick button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold);font:600 14px Poppins;cursor:pointer}
+#cf{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+#cf input{flex:1;font:16px Poppins;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+#cf button{min-width:52px;border-radius:12px;border:0;background:var(--gold);color:#1A1200;font:800 15px Montserrat;cursor:pointer}
+nav{position:fixed;inset:auto 0 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:rgba(8,11,22,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0);z-index:5}
+nav a{display:grid;justify-items:center;gap:2px;padding:9px 2px 10px;text-decoration:none;color:var(--mute);font:600 12px Poppins;min-height:58px}
+nav a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{color:var(--gold)}
+dialog{border:0;padding:0;background:#000;color:var(--ink);border-radius:18px;width:min(94vw,440px);max-height:94vh;overflow:hidden}
+dialog::backdrop{background:rgba(0,0,0,.85)}
+dialog .in{display:grid;gap:10px;padding-bottom:14px;background:var(--bg2)}
+dialog video,dialog img{width:100%;max-height:72vh;background:#000;object-fit:contain}
+dialog h3{font-size:18px;padding:0 14px}dialog small{padding:0 14px;color:var(--gold);font-weight:600}
+dialog .btn{margin:0 14px}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:24px;cursor:pointer;z-index:2}
+@media(max-width:700px){.hero,.about{grid-template-columns:minmax(0,1fr)}.hero .logo{width:min(70%,300px)}.hero{text-align:center}.hero .row{justify-content:center}.hero p{margin-inline:auto}}
+</style>
+</head>
+<body>
+<header><img src="img/icon.png" alt=""><div><b>CHEIKH HIGH-TECH PLUS</b><span>Studio créatif digital · Sénégal</span></div></header>
+<main>
+
+<section data-v="accueil">
+ <div class="hero">
+  <img class="logo" src="img/logo.webp" alt="Logo CHEIKH HIGH-TECH PLUS">
+  <div>
+   <h1>Donnez une nouvelle dimension à votre image !</h1>
+   <p>Vidéos pub, documentaires animés en wolof, affiches et branding, réalisés à distance pour les entreprises, artistes et créateurs du Sénégal.</p>
+   <div class="row"><a class="btn gold" href="#assistant">Parler à l'assistant</a><a class="btn ghost" href="#videos">Voir les vidéos</a></div>
+   <div class="num">WhatsApp : 78 186 61 97</div>
+  </div>
+ </div>
+ <div class="stats"><div><b id="nbV">20</b><span>vidéos à regarder</span></div><div><b id="nbA">7</b><span>affiches et visuels</span></div><div><b>5 000 F</b><span>premier prix</span></div></div>
+ <h2>À la une</h2>
+ <p class="sub">Touchez une vidéo pour la regarder.</p>
+ <div class="grid" id="feat"></div>
+ <h2>Le studio</h2>
+ <div class="about">
+  <div><p class="quote">Votre vision, notre créativité.</p>
+   <p>CHEIKH HIGH-TECH PLUS est un studio créatif digital qui travaille à distance depuis le Sénégal. Fondateur et directeur créatif : <b>Cheikh High-Tech</b>.</p>
+   <a class="btn wa" id="waStudio" href="#" target="_blank" rel="noopener">WhatsApp</a><div class="num">78 186 61 97</div></div>
+  <ul>
+   <li><b>HIGH-TECH ADVERTISING</b><br>Vidéos publicitaires pour vos produits et services.</li>
+   <li><b>HIGH-TECH DESIGN</b><br>Affiches et visuels pour les réseaux sociaux.</li>
+   <li><b>HIGH-TECH BRANDING</b><br>Logos, étiquettes et identité de marque.</li>
+   <li><b>HIGH-TECH DOCUMENTARY</b><br>Documentaires et reportages animés en wolof.</li>
+  </ul>
+ </div>
+</section>
+
+<section data-v="videos">
+ <h2>Vidéos</h2>
+ <p class="sub">Documentaires, reportages, tutos et pubs, avec voix off en wolof. La vidéo ne se charge que quand vous appuyez dessus.</p>
+ <div class="chips" id="chips" role="toolbar" aria-label="Filtrer par série"></div>
+ <div class="grid" id="grid"></div>
+</section>
+
+<section data-v="affiches">
+ <h2>Affiches et visuels</h2>
+ <p class="sub">Visuels créés pour la marque CHEIKH HIGH-TECH PLUS. Touchez pour agrandir.</p>
+ <div class="aff" id="aff"></div>
+</section>
+
+<section data-v="tarifs">
+ <h2>Services et tarifs</h2>
+ <p class="sub">Prix en francs CFA. Touchez « Commander » pour en parler sur WhatsApp.</p>
+ <div class="price" id="price"></div>
+</section>
+
+<section data-v="assistant">
+ <h2>Assistant</h2>
+ <p class="sub">Tarifs, commande, astuces : posez votre question.</p>
+ <div id="chat">
+  <div class="top"><img src="img/icon.png" alt=""><div><b>Assistant HIGH-TECH</b><small>Assistant automatique · réponses préparées par le studio</small></div></div>
+  <div id="log" aria-live="polite"></div>
+  <div id="quick"></div>
+  <form id="cf"><input id="q" autocomplete="off" placeholder="Écrivez votre message…" aria-label="Votre message"><button type="submit" aria-label="Envoyer">OK</button></form>
+ </div>
+</section>
+
+</main>
+
+<nav>
+ <a href="#accueil" data-n="accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+ <a href="#videos" data-n="videos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>Vidéos</a>
+ <a href="#affiches" data-n="affiches"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M20 16l-5-5-9 10"/></svg>Affiches</a>
+ <a href="#tarifs" data-n="tarifs"><svg viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Tarifs</a>
+ <a href="#assistant" data-n="assistant"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>Assistant</a>
+</nav>
+
+<dialog id="dlg"><button class="x" id="dx" aria-label="Fermer">×</button><div class="in"><div id="media"></div><small id="dser"></small><h3 id="dt"></h3><a class="btn wa" id="dwa" href="#" target="_blank" rel="noopener">Je veux la même</a></div></dialog>
+
+<script>
+{
+const WA='221781866197',wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
+const SER={pub:'Nos pubs',myth:'Mythe ou vérité',loc:'Communes et maires',tuto:'Tutos',hip:'Hip-hop Galsen',hist:'Personnalités',rel:'Guides religieux'};
+const V=[
+ ['mcl','myth','Mame Coumba Lamb : mythe ou vérité ?'],['aerelao','loc','Aéré Lao, portrait de commune'],['tiktak','tuto','Prêt Tik Tak sur Max it'],['sangalkam','loc','Bilan du maire de Sangalkam'],
+ ['revelation','pub','Révélation de la marque (15 s)'],['intro','pub','Intro « Allumage »'],['teaser','pub','Teaser mystère'],['outro','pub','Outro de la chaîne'],
+ ['galsen','hip','Galsen Versuz #3 : la finale'],['sonko','hist','Ousmane Sonko'],['dia','hist','Mamadou Dia'],['maghana','hist','Maghana Birane Khouma'],
+ ['bamba','rel','Cheikh Ahmadou Bamba'],['ifall','rel','Cheikh Ibrahima Fall'],['msy','rel','El Hadj Malick Sy'],['omar','rel','El Hadj Omar'],['maktoum','rel','Cheikh Ahmed Tidiane Sy Al Maktoum'],['babacar','rel','Serigne Babacar Sy'],['mouhidine','rel','Cheikh Mouhidine Samba Diallo'],['almamy','rel','Almamy Abdoul Kader Kane']];
+const A=[['grille','Grille tarifaire officielle'],['modele2','Offre du moment : vidéo pub'],['modele3','Conseil business : une affiche qui vend'],['concours','Concours : une affiche offerte'],['j3','Compte à rebours J-3'],['j1','Compte à rebours J-1'],['facebook','Couverture Facebook',1]];
+const P=[['Vidéo pub',20000,'Une vidéo publicitaire animée pour présenter votre produit ou service.'],['Affiche',10000,'Une affiche ou un visuel pour vos réseaux sociaux et votre boutique.'],['Branding',5000,'Logo, étiquette ou élément d\'identité pour votre marque.'],['Pack Visibilité',25000,'Formule groupée pour vous faire voir sur les réseaux.',1],['Pack Lancement',30000,'Formule complète pour lancer votre activité ou votre produit.',1]];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fcfa=n=>n.toLocaleString('fr-FR').replace(/\u202f|\u00a0/g,' ')+' F';
+const poster=k=>'p/'+k+'.webp';
+const card=v=>`<button class="vid" data-k="${v[0]}"><img src="${poster(v[0])}" alt="" loading="lazy"><i></i><span><small>${esc(SER[v[1]])}</small>${esc(v[2])}</span></button>`;
+$('nbV').textContent=V.length;$('nbA').textContent=A.length;
+$('feat').innerHTML=V.slice(0,4).map(card).join('');
+let cur='all';
+const drawGrid=()=>{$('grid').innerHTML=V.filter(v=>cur=='all'||v[1]==cur).map(card).join('');
+ $('chips').innerHTML=[['all','Tout']].concat(Object.entries(SER)).map(([k,n])=>`<button data-c="${k}" aria-pressed="${k==cur}">${esc(n)}</button>`).join('');};
+drawGrid();
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=b.dataset.c;drawGrid();}});
+$('aff').innerHTML=A.map(a=>`<button data-a="${a[0]}" class="${a[2]?'wide':''}"><img src="aff/${a[0]}${a[2]?'':'_t'}.webp" alt="" loading="lazy"><span>${esc(a[1])}</span></button>`).join('');
+$('price').innerHTML=P.map(p=>`<article class="${p[3]?'pk':''}">${p[3]?'<span class="tag">Pack</span>':''}<h3>${esc(p[0])}</h3><div class="p">${fcfa(p[1])}</div><p>${esc(p[2])}</p><a class="btn gold" href="${wa('Bonjour CHEIKH HIGH-TECH PLUS, je suis intéressé(e) par : '+p[0]+' ('+fcfa(p[1])+').')}" target="_blank" rel="noopener">Commander</a></article>`).join('');
+$('waStudio').href=wa('Bonjour CHEIKH HIGH-TECH PLUS, je viens de votre application.');
+const dlg=$('dlg');
+const show=(html,ser,t,msg)=>{$('media').innerHTML=html;$('dser').textContent=ser;$('dt').textContent=t;$('dwa').href=wa(msg);dlg.showModal();};
+document.addEventListener('click',e=>{const b=e.target.closest('.vid');if(b){const v=V.find(x=>x[0]==b.dataset.k);
+  show(`<video src="v/${v[0]}.mp4" poster="${poster(v[0])}" controls playsinline autoplay preload="none"></video>`,SER[v[1]],v[2],'Bonjour CHEIKH HIGH-TECH PLUS, j\'ai vu « '+v[2]+' » dans votre application. Je voudrais une vidéo de ce style.');return;}
+ const a=e.target.closest('[data-a]');if(a){const x=A.find(y=>y[0]==a.dataset.a);show(`<img src="aff/${x[0]}.webp" alt="${esc(x[1])}">`,'Affiche',x[1],'Bonjour CHEIKH HIGH-TECH PLUS, j\'ai vu « '+x[1]+' » dans votre application. Je voudrais une affiche de ce style.');}});
+const closeD=()=>{dlg.close();};
+dlg.addEventListener('close',()=>{$('media').innerHTML='';});
+$('dx').addEventListener('click',closeD);
+dlg.addEventListener('click',e=>{if(e.target==dlg)closeD();});
+
+/* ---- assistant automatique ---- */
+const TIPS=['Filmez votre produit à la lumière du jour, près d\'une fenêtre : les couleurs sont plus belles et l\'image plus nette.','Sur TikTok, tout se joue dans les 3 premières secondes : montrez tout de suite le produit ou posez une question.','Une affiche qui vend : un seul message, un prix bien visible et votre numéro WhatsApp.','Filmez toujours à la verticale (9:16) pour TikTok, les statuts WhatsApp et les Reels.','Publiez régulièrement, même une fois tous les deux jours : la régularité compte plus que la perfection.','Gardez les mêmes couleurs et le même logo sur toutes vos publications : vos clients vous reconnaissent plus vite.','Mettez votre numéro WhatsApp dans la bio TikTok et sur chaque affiche : un client intéressé doit pouvoir vous écrire en un clic.','Pour une photo produit, posez l\'objet sur un fond uni (drap blanc, mur clair) : il ressort beaucoup mieux.'];
+let tip=0,order=null;
+const log=$('log');
+const say=(t,who='b',link)=>{const d=document.createElement('div');d.className='m '+who;d.textContent=t;if(link){const a=document.createElement('a');a.className='btn wa';a.href=link[1];a.target='_blank';a.rel='noopener';a.textContent=link[0];d.appendChild(document.createElement('br'));d.appendChild(a);}log.appendChild(d);log.scrollTop=log.scrollHeight;};
+const quick=list=>{$('quick').innerHTML=list.map(q=>`<button type="button">${esc(q)}</button>`).join('');};
+const MENU=['Tarifs','Commander','Astuce','Délais','Voir les vidéos','Parler à Cheikh'];
+const priceList=()=>P.map(p=>'• '+p[0]+' : '+fcfa(p[1])).join('\n');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const SVC=[['video|pub|clip|spot',0],['affiche|flyer|visuel|poster',1],['logo|branding|etiquette|marque|identite',2],['visibilite',3],['lancement',4]];
+const findSvc=t=>{for(const [r,i] of SVC)if(new RegExp(r).test(t))return P[i];return null;};
+const reply=raw=>{const t=norm(raw);
+ if(order){if(order.step==1){order.svc=findSvc(t)?findSvc(t)[0]:raw;order.step=2;say('Bien noté : '+order.svc+'. Décrivez votre projet en quelques mots (produit, message, date souhaitée).');quick([]);return;}
+  if(order.step==2){order.det=raw;order.step=3;say('Dernière question : quel est votre nom ou le nom de votre entreprise ?');return;}
+  if(order.step==3){const m='Bonjour CHEIKH HIGH-TECH PLUS, je souhaite commander.\nNom : '+raw+'\nService : '+order.svc+'\nProjet : '+order.det;order=null;
+   say('Merci '+raw+' ! Votre demande est prête. Appuyez sur le bouton pour l\'envoyer à Cheikh sur WhatsApp : il vous confirmera le prix final et le délai.','b',['Envoyer sur WhatsApp',wa(m)]);quick(MENU);return;}}
+ if(/^(annuler|stop|menu)/.test(t)){order=null;say('D\'accord. Que puis-je faire pour vous ?');quick(MENU);return;}
+ if(/command|devis|tache|besoin|veux|voudrais|faire une|realiser/.test(t)){order={step:1};say('Avec plaisir ! Quel service voulez-vous ?\n'+priceList());quick(P.map(p=>p[0]).concat(['Autre']));return;}
+ if(/prix|tarif|combien|cout|cher|budget/.test(t)){const s=findSvc(t);if(s){say(s[0]+' : '+fcfa(s[1])+'.\n'+s[2]+'\nVoulez-vous commander ?');quick(['Commander','Tarifs','Astuce']);return;}
+  say('Voici nos tarifs :\n'+priceList()+'\nLe prix final est confirmé par Cheikh selon votre projet.');quick(['Commander','Astuce','Parler à Cheikh']);return;}
+ const s=findSvc(t);if(s&&!/astuce|conseil/.test(t)){say(s[0]+' : '+fcfa(s[1])+'.\n'+s[2]+'\nVoulez-vous commander ?');quick(['Commander','Voir les vidéos','Tarifs']);return;}
+ if(/astuce|conseil|tips|aide moi|idee/.test(t)){say('Astuce : '+TIPS[tip%TIPS.length]);tip++;quick(['Une autre astuce','Commander','Tarifs']);return;}
+ if(/delai|quand|combien de temps|rapide|urgent/.test(t)){say('Le délai dépend du projet. Cheikh vous le confirme directement sur WhatsApp avant de commencer.');quick(['Commander','Parler à Cheikh']);return;}
+ if(/video|regarder|exemple|realisation|portfolio/.test(t)){say('Vous pouvez regarder toutes nos vidéos dans l\'onglet Vidéos, et nos affiches dans l\'onglet Affiches.');quick(['Commander','Tarifs']);return;}
+ if(/cheikh|whatsapp|appeler|contact|numero|humain|parler/.test(t)){say('Vous pouvez écrire directement à Cheikh sur WhatsApp au 78 186 61 97.','b',['Ouvrir WhatsApp',wa('Bonjour CHEIKH HIGH-TECH PLUS, je viens de votre application.')]);quick(MENU);return;}
+ if(/salam|bonjour|bonsoir|salut|hello|nanga def|asalamalekum/.test(t)){say('Bonjour et bienvenue ! Je peux vous donner nos tarifs, prendre votre commande ou vous donner une astuce. Que voulez-vous ?');quick(MENU);return;}
+ if(/merci|jerejef|jarajef/.test(t)){say('Avec plaisir ! N\'hésitez pas si vous avez une autre question.');quick(MENU);return;}
+ say('Je suis un assistant automatique, je ne comprends pas encore tout. Choisissez une option ci-dessous, ou écrivez directement à Cheikh.','b',['Écrire à Cheikh',wa('Bonjour CHEIKH HIGH-TECH PLUS, j\'ai une question : '+raw)]);quick(MENU);};
+const send=v=>{if(!v.trim())return;say(v,'u');setTimeout(()=>reply(v),350);};
+$('cf').addEventListener('submit',e=>{e.preventDefault();send($('q').value);$('q').value='';});
+$('quick').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m={'Voir les vidéos':'voir les vidéos','Parler à Cheikh':'parler à cheikh','Une autre astuce':'astuce','Autre':'Autre'};send(m[b.textContent]||b.textContent);});
+say('Bonjour ! Je suis l\'assistant de CHEIKH HIGH-TECH PLUS. Je peux vous donner nos tarifs, prendre votre commande ou vous donner une astuce pour vos réseaux.');quick(MENU);
+
+const views=['accueil','videos','affiches','tarifs','assistant'];
+const route=()=>{const h=location.hash.slice(1);const v=views.includes(h)?h:'accueil';
+ document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v==v));
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n==v));scrollTo(0,0);};
+addEventListener('hashchange',route);route();
+try{if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});}catch(_){}
+}
+</script>
+</body>
+</html>
