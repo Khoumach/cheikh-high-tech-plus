@@ -1,0 +1,234 @@
+'use strict';
+{
+/* ---------- outils ---------- */
+const $ = id => document.getElementById(id);
+const wa = t => 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(t);
+const cfa = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + '\u00a0F';
+const svc = id => SERVICES.find(s => s.id === id);
+const BONJOUR = 'Bonjour CHEIKH HIGH-TECH PLUS, ';
+const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const doigt = matchMedia('(pointer: coarse)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+const ico = n => { const s = document.createElementNS(NS, 'svg'), u = document.createElementNS(NS, 'use'); u.setAttribute('href', '#i-' + n); s.append(u); return s; };
+/* cree un element : el('p', {class:'x'}, 'texte', autreElement) */
+const el = (tag, at = {}, ...enf) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(at)) if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== false) e.setAttribute(k, v);
+  e.append(...enf.filter(x => x !== null && x !== undefined)); return e;
+};
+const lire = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* stockage refuse : l'application marche quand meme */ } };
+
+/* ---------- vignettes et lecteur ---------- */
+const vignette = v => el('button', { class: 'vig', 'data-v': v[0], 'aria-label': 'Regarder : ' + v[2] }, el('i', {}, el('img', { src: 'p/' + v[0] + '.webp', alt: '', loading: 'lazy' }), ico('video-plein')), el('span', {}, v[2]));
+const visuel = a => el('button', { class: 'afv' + (a[2] ? ' large' : ''), 'data-a': a[0], 'aria-label': 'Agrandir : ' + a[1] }, el('img', { src: 'aff/' + a[0] + (a[2] ? '' : '_t') + '.webp', alt: '', loading: 'lazy' }), el('span', {}, a[1]));
+const dlg = $('dlg');
+const montrer = (media, serie, titre, msg, large) => {
+  $('media').replaceChildren(media); $('ds').textContent = serie; $('dt').textContent = titre; $('dwa').href = wa(BONJOUR + msg);
+  dlg.classList.toggle('paysage', !!large); dlg.showModal();
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-v].vig'), c = e.target.closest('[data-a]');
+  if (b) {
+    const v = VIDEOS.find(x => x[0] === b.dataset.v);
+    const film = el('video', { src: 'v/' + v[0] + '.mp4', poster: 'p/' + v[0] + '.webp', controls: '', playsinline: '', preload: 'none' });
+    montrer(film, SERIES[v[1]], v[2], 'j\'ai vu « ' + v[2] + ' » dans votre application. Je voudrais une vidéo de ce style.');
+    film.play().catch(() => {});
+  } else if (c) {
+    const a = AFFICHES.find(x => x[0] === c.dataset.a);
+    montrer(el('img', { src: 'aff/' + a[0] + '.webp', alt: a[1] }), 'Affiche', a[1], 'j\'ai vu « ' + a[1] + ' » dans votre application. Je voudrais une affiche de ce style.', a[2]);
+  }
+});
+dlg.addEventListener('close', () => $('media').replaceChildren());
+$('dx').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+
+/* ---------- pages Videos, Affiches, Tarifs ---------- */
+const plat = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ');
+let serie = 'tout';
+const dessinerVideos = () => {
+  const mots = plat($('cherche').value).split(/\s+/).filter(Boolean);
+  const L = VIDEOS.filter(v => (serie === 'tout' || v[1] === serie) && mots.every(m => plat(v[2] + ' ' + SERIES[v[1]]).includes(m)));
+  $('grille').replaceChildren(...L.map(vignette)); $('rien').hidden = L.length > 0;
+  $('series').replaceChildren(...[['tout', 'Tout'], ...Object.entries(SERIES)].map(([k, n]) => el('button', { 'aria-pressed': String(k === serie), onclick: () => { serie = k; dessinerVideos(); } }, n)));
+};
+$('cherche').addEventListener('input', dessinerVideos); dessinerVideos();
+$('grilleAff').replaceChildren(...AFFICHES.map(visuel));
+$('une').replaceChildren(...VIDEOS.slice(0, 6).map(vignette));
+const lienCommande = s => wa(BONJOUR + 'je suis intéressé(e) par : ' + s.nom + ' (' + cfa(s.prix).replace(/\u00a0/g, ' ') + ').');
+const commander = s => el('a', { class: 'btn', href: lienCommande(s), target: '_blank', rel: 'noopener', 'aria-label': 'Commander : ' + s.nom }, 'Commander');
+$('packs').replaceChildren(...SERVICES.filter(s => s.pack).map(s => el('article', {}, el('h2', {}, s.nom, el('em', {}, '− ' + cfa(s.avant - s.prix))),
+  el('div', { class: 'px' }, el('b', {}, cfa(s.prix)), el('s', {}, cfa(s.avant))), el('p', {}, s.txt), commander(s), el('ul', {}, ...s.pack.map(x => el('li', {}, ico('ok'), x))))));
+$('services').replaceChildren(...SERVICES.filter(s => !s.pack).map(s => el('article', {}, el('h2', {}, s.nom), el('b', {}, cfa(s.prix)), commander(s), el('p', {}, s.txt))));
+document.querySelectorAll('.regles li').forEach(li => li.prepend(ico('ok')));
+
+/* ---------- l'assistant : reponses preparees ---------- */
+const IDEES = [['Voir les tarifs', 'prix'], ['Commander', 'panier'], ['Voir des vidéos', 'video'], ['Une astuce', 'idee'], ['Voir les affiches', 'image']];
+const SUITE = ['Commander', 'Voir les tarifs', 'Une astuce', 'Parler à Cheikh'];
+let astuce = lire('cht.astuce', 0);
+/* petites fautes de frappe acceptees : une lettre de difference pour les mots de 5 lettres et plus */
+const proche = (a, b) => {
+  if (a === b) return true; if (b.length < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0, j = 0, f = 0; while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; } else { if (++f > 1) return false; if (a.length > b.length) i++; else if (a.length < b.length) j++; else { i++; j++; } } }
+  return f + (a.length - i) + (b.length - j) <= 1;
+};
+const contient = (t, liste) => { const m = t.split(/[^a-z0-9]+/).filter(Boolean); return liste.split(' ').some(k => k.includes('_') ? t.includes(k.replace(/_/g, ' ')) : m.some(x => proche(x, k) || (k.length > 4 && x.startsWith(k)))); };
+const CLES = [['lancement', 'lancement lancer demarrer'], ['visibilite', 'visibilite'], ['dessin', 'dessin dessiner dessins croquis portrait'], ['affiche', 'affiche affiches flyer visuel poster depliant'], ['branding', 'branding logo logos etiquette etiquettes marque identite'], ['video', 'video videos pub pubs publicite clip spot film']];
+const trouver = t => { const k = CLES.find(([, m]) => contient(t, m)); return k && svc(k[0]); };
+const T = t => ({ t }), WAB = (nom, msg) => ({ wa: [nom, BONJOUR + msg] });
+const fiche = s => T('**' + s.nom + ' : ' + cfa(s.prix) + '**' + (s.avant ? ' au lieu de ' + cfa(s.avant) : '') + '\n' + s.txt + (s.pack ? '\nDedans : ' + s.pack.map(x => x[0].toLowerCase() + x.slice(1)).join(', ') + '.' : ''));
+const ouvrirCommande = (c, s) => {
+  if (s) { c.cmd = { pas: 2, s: s.nom }; return { b: [T('C\'est noté : **' + s.nom + '**, ' + cfa(s.prix) + '.\n\nDécrivez votre projet en quelques mots : le produit, le message, la date souhaitée.')], s: ['Annuler'] }; }
+  c.cmd = { pas: 1 }; return { b: [T('Avec plaisir ! Quel service voulez-vous ?'), { prix: 1 }], s: ['Autre demande', 'Annuler'] };
+};
+const contact = () => ({ b: [T('Vous pouvez écrire directement à Cheikh sur WhatsApp au **78 186 61 97**.'), WAB('Ouvrir WhatsApp', 'je viens de votre application.')], s: SUITE.slice(0, 3) });
+const repondre = (c, brut) => {
+  const t = plat(brut).trim(), s = trouver(t);
+  if (c.cmd) {
+    if (contient(t, 'annuler annule stop')) { c.cmd = null; return { b: [T('D\'accord, j\'annule. Que puis-je faire d\'autre pour vous ?')], s: SUITE }; }
+    if (c.cmd.pas === 1) { if (s) return ouvrirCommande(c, s); c.cmd = null; const autre = t !== 'autre demande' && repondre(c, brut); if (autre && !autre.inconnu) return autre; c.cmd = { pas: 2, s: brut }; return { b: [T('C\'est noté.\n\nDécrivez votre projet en quelques mots : le produit, le message, la date souhaitée.')], s: ['Annuler'] }; }
+    if (c.cmd.pas === 2) { c.cmd.d = brut; c.cmd.pas = 3; return { b: [T('Dernière question : quel est votre nom, ou celui de votre entreprise ?')], s: ['Annuler'] }; }
+    const m = 'je souhaite commander.\nNom : ' + brut + '\nService : ' + c.cmd.s + '\nProjet : ' + c.cmd.d, r = c.cmd; c.cmd = null;
+    return { b: [T('Merci ' + brut + ' ! Votre demande est prête :\n\n**Service** : ' + r.s + '\n**Projet** : ' + r.d + '\n\nTouchez le bouton pour l\'envoyer à Cheikh. Vous pourrez ajouter vos photos dans WhatsApp.'), WAB('Envoyer sur WhatsApp', m)], s: ['Voir les tarifs', 'Voir des vidéos'] };
+  }
+  const salut = contient(t, 'salam bonjour bonsoir salut hello coucou nanga_def asalamalekum assalamu'), bienvenue = { b: [T('Bonjour et bienvenue ! Je peux vous donner les tarifs, préparer votre commande ou vous montrer nos créations. Que voulez-vous ?')], s: IDEES.map(i => i[0]) };
+  if (salut && t.split(/\s+/).length < 4 && !s) return bienvenue;
+  if (contient(t, 'parler appeler contacter humain whatsapp numero telephone')) return contact();
+  if (contient(t, 'chatgpt gpt robot ia intelligence_artificielle')) return { b: [T('Non, je ne suis pas ChatGPT. Je suis l\'assistant automatique de CHEIKH HIGH-TECH PLUS : mes réponses sont préparées par le studio. Pour une vraie discussion, Cheikh vous répond sur WhatsApp.'), WAB('Écrire à Cheikh', 'je viens de votre application.')], s: SUITE };
+  if (contient(t, 'astuce astuces conseil conseils idee idees')) { const a = ASTUCES[astuce % ASTUCES.length]; garder('cht.astuce', ++astuce); return { b: [T(a)], s: ['Une autre astuce', 'Commander', 'Voir les tarifs'] }; }
+  if (contient(t, 'paiement payer paye acompte avance wave orange_money virement')) return { b: [T('Pour démarrer, vous versez un **acompte de 50 %** par Wave ou Orange Money. Le reste se règle avec Cheikh.\n\nNe payez que sur le numéro confirmé par Cheikh au 78 186 61 97.')], s: ['Commander', 'Voir les tarifs', 'Parler à Cheikh'] };
+  if (contient(t, 'modification modifications modifier retouche retouches corriger changer')) return { b: [T('Oui : **2 séries de modifications** sont incluses dans le prix.')], s: ['Commander', 'Voir les tarifs'] };
+  if (contient(t, 'delai delais quand combien_de_temps urgent urgence')) return { b: [T('Le délai dépend du projet. Cheikh vous le confirme sur WhatsApp avant de commencer.'), WAB('Demander le délai', 'quel est le délai pour mon projet ?')], s: ['Commander', 'Voir les tarifs'] };
+  if (contient(t, 'livraison livrer livrez ville region dakar thies touba adresse situe ou_etes ou_se_trouve distance')) return { b: [T('Le studio travaille **à distance, partout au Sénégal**. Vous recevez vos fichiers sur votre téléphone : pas besoin de vous déplacer.')], s: ['Commander', 'Voir les tarifs'] };
+  if (contient(t, '3d') && contient(t, 'prix tarif tarifs combien cout coute niata nata')) return { b: [T('Le prix d\'une vidéo en 3D dépend du projet. Demandez-le directement à Cheikh.'), WAB('Demander un prix 3D', 'je voudrais connaître le prix d\'une vidéo en 3D.')], s: ['Voir les tarifs', 'Voir des vidéos'] };
+  if (contient(t, 'commander commande devis voudrais veux besoin acheter')) return ouvrirCommande(c, s);
+  if (contient(t, 'prix tarif tarifs combien cout coute cher budget niata nata')) return s ? { b: [fiche(s)], s: ['Commander : ' + s.nom, 'Voir les tarifs', 'Paiement'] } : { b: [T('Voici nos tarifs. Touchez un service pour le commander.'), { prix: 1 }, T('Acompte de 50 % pour démarrer, 2 séries de modifications incluses.')], s: ['Paiement', 'Délais', 'Parler à Cheikh'] };
+  if (contient(t, 'installer installation telecharger ecran_d_accueil')) return { b: [T('Pour garder l\'application sur votre téléphone :\n\n**iPhone** : dans Safari, touchez Partager, puis « Sur l\'écran d\'accueil ».\n**Android** : dans Chrome, touchez le menu ⋮, puis « Ajouter à l\'écran d\'accueil ».')], s: SUITE };
+  const voir = contient(t, 'voir montre montrer regarder exemple exemples realisation realisations portfolio travaux');
+  if (contient(t, 'affiche affiches flyer visuel visuels') && voir) return { b: [T('Voici des visuels du studio. Touchez pour agrandir.'), { aff: AFFICHES.map(a => a[0]) }], s: ['Commander : Affiche', 'Voir des vidéos'] };
+  const ser = [['rel', 'religieux religieuse religieuses religion serigne cheikh_ahmadou bamba tidjane touba mouride'], ['tuto', 'tuto tutos tutoriel'], ['hip', 'rap hip_hop hiphop galsen'], ['loc', 'commune communes maire maires'], ['myth', 'mythe legende'], ['hist', 'histoire personnalite personnalites documentaire documentaires sonko']].find(([, m]) => contient(t, m));
+  if (voir || ser) { const L = ser ? VIDEOS.filter(v => v[1] === ser[0]) : VIDEOS.slice(0, 6); return { b: [T(ser ? 'Voici la série **' + SERIES[ser[0]] + '**.' : 'Voici quelques vidéos du studio. Touchez pour regarder.'), { vid: L.map(v => v[0]) }], s: ['Toutes les vidéos', 'Commander : Vidéo pub', 'Voir les affiches'] }; }
+  if (s) return { b: [fiche(s), s.id === 'video' ? { vid: VIDEOS.filter(v => v[1] === 'pub' || v[1] === 'demo').map(v => v[0]) } : s.id === 'affiche' || s.id === 'visibilite' ? { aff: AFFICHES.map(a => a[0]) } : null].filter(Boolean), s: ['Commander : ' + s.nom, 'Voir les tarifs'] };
+  if (contient(t, 'cheikh contact')) return contact();
+  if (contient(t, 'studio fondateur qui_etes qui_es presentation service services')) return { b: [T('**CHEIKH HIGH-TECH PLUS** est un studio créatif digital qui travaille à distance depuis le Sénégal. Fondateur et directeur créatif : Cheikh High-Tech.\n\nVidéos pub, affiches, logos, étiquettes, dessins et documentaires animés.')], s: SUITE };
+  if (contient(t, 'merci jerejef jarajef')) return { b: [T('Avec plaisir ! Je reste là si vous avez une autre question.')], s: SUITE };
+  if (salut) return bienvenue;
+  return { inconnu: 1, b: [T('Je n\'ai pas de réponse prête pour cette question. Cheikh peut vous répondre directement.'), WAB('Poser la question à Cheikh', 'j\'ai une question : ' + brut)], s: SUITE };
+};
+
+/* ---------- discussions ---------- */
+let convs = lire('cht.conv', []); if (!Array.isArray(convs)) convs = [];
+let c = null, frappe = null;
+const fil = $('fil'), log = $('log'), q = $('q');
+const sauver = () => garder('cht.conv', convs = convs.slice(0, 40));
+const nouvelle = () => { fin(); c = { id: Date.now(), nom: '', m: [], s: null, cmd: null }; afficher(); };
+const texte = (p, t) => { p.replaceChildren(...t.split(/(\*\*[^*]+\*\*)/).map(x => x.startsWith('**') && x.endsWith('**') ? el('b', {}, x.slice(2, -2)) : x)); };
+const bloc = b => {
+  if (b.t !== undefined) { const p = el('p'); texte(p, b.t); return p; }
+  if (b.prix) return el('div', { class: 'liste' }, ...SERVICES.map(s => el('button', { onclick: () => envoyer('Commander : ' + s.nom) }, el('b', {}, s.nom), el('small', {}, s.pack ? s.pack.map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x).join(' + ') : s.txt), el('i', {}, cfa(s.prix)))));
+  if (b.vid) return el('div', { class: 'bande' }, ...b.vid.map(k => VIDEOS.find(v => v[0] === k)).filter(Boolean).map(vignette));
+  if (b.aff) return el('div', { class: 'bande' }, ...b.aff.map(k => AFFICHES.find(a => a[0] === k)).filter(Boolean).map(visuel));
+  if (b.wa) return el('a', { class: 'btn wa', href: wa(b.wa[1]), target: '_blank', rel: 'noopener' }, ico('wa'), b.wa[0]);
+  return el('span');
+};
+const copier = (btn, blocs) => {
+  const t = blocs.map(b => b.t !== undefined ? b.t.replace(/\*\*/g, '') : b.prix ? SERVICES.map(s => s.nom + ' : ' + cfa(s.prix)).join('\n') : '').filter(Boolean).join('\n\n');
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { btn.replaceChildren(ico('ok')); setTimeout(() => btn.replaceChildren(ico('copie')), 1500); }).catch(() => dire('Copie impossible sur cet appareil'));
+};
+const outils = blocs => { const b = el('button', { class: 'ic', 'aria-label': 'Copier la réponse' }, ico('copie')); b.addEventListener('click', () => copier(b, blocs)); return el('div', { class: 'outils' }, b); };
+const bulle = m => m.u !== undefined ? el('div', { class: 'moi' }, m.u) : el('div', { class: 'bot' }, el('img', { src: 'img/avatar.webp', width: 30, height: 30, alt: '' }), el('div', { class: 'corps' }, ...m.b.map(bloc), outils(m.b)));
+const enBas = () => { fil.scrollTop = fil.scrollHeight; };
+const suggerer = L => $('idees').replaceChildren(...L.map(([t, i]) => el('button', { onclick: () => envoyer(t) }, i ? ico(i) : null, t)));
+const afficher = () => {
+  const v = !c.m.length; $('vide').hidden = !v; log.replaceChildren(...c.m.map(bulle)); suggerer(v ? IDEES : (c.s || []).map(x => [x])); if (v) fil.scrollTop = 0; else enBas(); historique();
+};
+/* ecrit la reponse mot a mot ; fin() montre tout de suite le reste */
+const fin = () => { if (frappe) { const f = frappe; frappe = null; f(); } };
+const bouton = () => { const b = $('envoi'); b.disabled = !frappe && !q.value.trim(); b.replaceChildren(ico(frappe ? 'stop' : 'haut')); b.setAttribute('aria-label', frappe ? 'Afficher toute la réponse' : 'Envoyer'); };
+const ecrire = r => {
+  const m = { b: r.b }, corps = el('div', { class: 'corps' }); let boite = el('div', { class: 'bot' }, el('img', { src: 'img/avatar.webp', width: 30, height: 30, alt: '' }), corps);
+  c.m.push(m); c.s = r.s; sauver(); log.append(boite); log.setAttribute('aria-busy', 'true'); $('idees').replaceChildren();
+  let h = 0; const conv = c;
+  const terminer = () => { clearTimeout(h); const nouv = bulle(m); boite.replaceWith(nouv); log.setAttribute('aria-busy', 'false'); if (c === conv) { suggerer(r.s.map(x => [x])); boite = nouv; suivre(); } bouton(); };
+  let colle = true; const suivre = () => { if (colle) fil.scrollTop = Math.min(fil.scrollHeight - fil.clientHeight, (boite.previousElementSibling?.offsetTop ?? 1e9) - log.offsetTop); };
+  const lacher = () => { colle = false; }; for (const g of ['wheel', 'touchmove']) fil.addEventListener(g, lacher, { passive: true });
+  frappe = () => { for (const g of ['wheel', 'touchmove']) fil.removeEventListener(g, lacher); terminer(); };
+  if (calme) return fin();
+  let i = 0, k = 0, p = el('p', { class: 'curseur' }), mots = null; corps.append(p); suivre(); bouton();
+  const pas = () => {
+    if (!frappe) return;
+    const b = r.b[i]; if (!b) return fin();
+    if (b.t === undefined) { p?.classList.remove('curseur'); const e = bloc(b); e.classList.add('arrive'); corps.append(e); p = null; i++; suivre(); h = setTimeout(pas, 180); return; }
+    if (!p) { p = el('p', { class: 'curseur' }); corps.append(p); }
+    mots ??= b.t.split(/(?<=\s)/); k++;
+    let t = mots.slice(0, k).join(''); if ((t.match(/\*\*/g) || []).length % 2) t += '**';
+    texte(p, t.replace(/\*\*\*\*/g, '')); suivre();
+    if (k >= mots.length) { p.classList.remove('curseur'); p = null; mots = null; k = 0; i++; }
+    h = setTimeout(pas, 34);
+  };
+  h = setTimeout(pas, 420);
+};
+const envoyer = brut => {
+  const t = brut.trim(); if (!t) return; fin();
+  if (location.hash && location.hash !== '#accueil') location.hash = 'accueil';
+  if (t === 'Toutes les vidéos') { location.hash = 'videos'; return; }
+  if (!c.m.length) { c.nom = t.length > 38 ? t.slice(0, 37).trimEnd() + '…' : t; convs.unshift(c); }
+  c.d = Date.now(); convs = [c, ...convs.filter(x => x !== c)];
+  c.m.push({ u: t }); $('vide').hidden = true; log.append(bulle({ u: t }));
+  const x = t.match(/^Commander : (.+)$/), s = x && SERVICES.find(z => z.nom === x[1]);
+  ecrire(s ? ouvrirCommande(c, s) : repondre(c, t)); historique();
+};
+$('saisie').addEventListener('submit', e => { e.preventDefault(); if (frappe) return fin(); const t = q.value; q.value = ''; taille(); envoyer(t); if (doigt) q.blur(); });
+const taille = () => { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 160) + 'px'; bouton(); };
+q.addEventListener('input', taille);
+q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!frappe) $('saisie').requestSubmit(); } });
+fil.addEventListener('scroll', () => { $('descend').hidden = !c.m.length || fil.scrollHeight - fil.scrollTop - fil.clientHeight < 160; }, { passive: true });
+$('descend').addEventListener('click', enBas);
+
+/* ---------- barre laterale ---------- */
+const jour = d => { const a = new Date(), b = new Date(d); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); const n = Math.round((a - b) / 864e5); return n <= 0 ? 'Aujourd\'hui' : n === 1 ? 'Hier' : n < 8 ? '7 derniers jours' : 'Plus ancien'; };
+const historique = () => {
+  const out = []; let g = '';
+  for (const x of convs) { const j = jour(x.d); if (j !== g) out.push(el('h2', {}, g = j));
+    out.push(el('div', { class: 'conv' + (x === c && page === 'accueil' ? ' on' : '') }, el('button', { class: 'li', onclick: () => { fin(); c = x; aller('accueil'); afficher(); } }, x.nom), el('button', { class: 'ic', 'aria-label': 'Supprimer : ' + x.nom, onclick: () => supprimer(x) }, ico('poubelle')))); }
+  if (!out.length) out.push(el('h2', {}, 'Discussions'), el('p', { class: 'rien' }, 'Vos discussions restent sur cet appareil.'));
+  $('histo').replaceChildren(...out);
+};
+const supprimer = x => { const i = convs.indexOf(x); fin(); convs.splice(i, 1); sauver(); if (x === c) nouvelle(); else historique(); dire('Discussion supprimée', 'Annuler', () => { convs.splice(i, 0, x); sauver(); historique(); }); };
+let minut = 0;
+const dire = (t, b, f) => { const z = $('toast'); z.replaceChildren(t); if (b) z.append(el('button', { onclick: () => { z.hidden = true; f(); } }, b)); else z.append(el('span', { style: 'width:10px;height:40px' })); z.hidden = false; clearTimeout(minut); minut = setTimeout(() => { z.hidden = true; }, 5000); };
+const etroit = matchMedia('(max-width: 899px)');
+const menu = o => { const m = etroit.matches; document.body.classList.toggle('menu', o && m); $('voile').hidden = !(o && m); $('page').inert = o && m; $('ouvre').setAttribute('aria-expanded', String(o)); if (!m) document.body.classList.toggle('replie', !o); if (o) $('ferme').focus({ preventScroll: true }); else if (m) $('ouvre').focus({ preventScroll: true }); };
+$('ouvre').addEventListener('click', () => menu(true)); $('ferme').addEventListener('click', () => menu(false)); $('voile').addEventListener('click', () => menu(false));
+etroit.addEventListener('change', () => { document.body.classList.remove('menu'); $('voile').hidden = true; $('page').inert = false; });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('plusmenu').hidden) plusMenu(false); else if (document.body.classList.contains('menu')) menu(false); } });
+for (const id of ['nouv', 'nouv2']) $(id).addEventListener('click', () => { nouvelle(); aller('accueil'); if (!doigt) q.focus(); });
+
+const plusMenu = o => { $('plusmenu').hidden = !o; $('plus').setAttribute('aria-expanded', String(o)); if (o) $('plusmenu').firstChild.focus(); };
+$('plusmenu').replaceChildren(...SERVICES.map(s => el('button', { type: 'button', role: 'menuitem', onclick: () => { plusMenu(false); envoyer('Commander : ' + s.nom); } }, s.nom, el('i', {}, cfa(s.prix)))));
+$('plus').addEventListener('click', e => { e.stopPropagation(); plusMenu($('plusmenu').hidden); });
+document.addEventListener('click', e => { if (!$('plusmenu').hidden && !e.target.closest('#plusmenu')) plusMenu(false); });
+
+/* apparence : automatique, claire, sombre */
+const THEMES = { '': 'automatique', light: 'claire', dark: 'sombre' }; let th = lire('cht.theme', ''); if (!(th in THEMES)) th = '';
+const mettreTheme = () => { if (th) document.documentElement.dataset.theme = th; else delete document.documentElement.dataset.theme; $('themeN').textContent = THEMES[th]; document.querySelectorAll('meta[name=theme-color]').forEach((m, i) => { m.content = (th ? th === 'dark' : i === 1) ? '#212121' : '#ffffff'; }); };
+mettreTheme();
+$('theme').addEventListener('click', () => { const k = Object.keys(THEMES); th = k[(k.indexOf(th) + 1) % 3]; garder('cht.theme', th); mettreTheme(); });
+
+/* ---------- navigation ---------- */
+let page = 'accueil';
+const PAGES = ['accueil', 'videos', 'affiches', 'tarifs'];
+const aller = p => { if (p === 'accueil' && !location.hash) router(); else if (location.hash === '#' + p) router(); else location.hash = p; };
+const router = () => {
+  const h = location.hash.slice(1); page = PAGES.includes(h) ? h : 'accueil';
+  document.querySelectorAll('main[data-v]').forEach(m => { m.hidden = m.dataset.v !== page; });
+  document.querySelectorAll('nav [data-n]').forEach(a => { a.classList.toggle('on', a.dataset.n === page); if (a.dataset.n === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (document.body.classList.contains('menu')) menu(false); historique(); if (page === 'accueil' && c.m.length) enBas();
+};
+for (const id of ['waCote', 'waHaut']) $(id).href = wa(BONJOUR + 'je viens de votre application.');
+nouvelle(); addEventListener('hashchange', router); router();
+
+/* le clavier du telephone reduit la hauteur visible : le champ reste au-dessus */
+if (window.visualViewport) { const f = () => { if (visualViewport.scale > 1.01) return; document.documentElement.style.setProperty('--haut', visualViewport.height + 'px'); if (document.activeElement === q) scrollTo(0, 0); }; visualViewport.addEventListener('resize', f); f(); }
+try { if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch { /* sans hors-ligne */ }
+}
