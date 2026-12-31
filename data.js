@@ -9,8 +9,16 @@ const WHATSAPP = '221781866197';
    Ne jamais mettre ici un code secret, un mot de passe ou une cle API : ce fichier est public. */
 const PAIEMENT = [
   { id: 'wave', nom_moyen: 'Wave', lien: '', numero: '', nom: '' },
-  { id: 'om', nom_moyen: 'Orange Money', lien: '', numero: '', nom: '' }
+  { id: 'om', nom_moyen: 'Orange Money', lien: '', numero: '78 186 61 97', nom: '' }
 ];
+
+/* Guide payant. Le fichier PDF n'est PAS dans ce depot public : Cheikh l'envoie sur WhatsApp apres avoir verifie le paiement. */
+const GUIDE = {
+  id: 'guide', nom: 'Guide Prêt Tik Tak', prix: 5000, pages: 12,
+  gratuit: ['Pour vérifier : ouvrez Max it, puis Banque, puis Tik Tak. Ou composez #144*33#.', 'Il faut 18 ans et au moins 6 mois d\'usage régulier d\'Orange Money.', 'Un prêt impayé bloque toute nouvelle demande. Remboursez-le d\'abord.'],
+  dedans: ['Les conditions à réunir, à cocher une par une', 'Les réglages à vérifier dans Max it et en agence', 'Les causes d\'un refus et quoi faire pour chacune', 'Un suivi sur 6 mois à remplir', 'Une fiche pour calculer le vrai coût du prêt', 'Quoi faire après un retard, avec un message prêt pour la banque'],
+  apercu: ['guide/1.webp', 'guide/2.webp', 'guide/3.webp', 'guide/4.webp']
+};
 
 const SERIES = {
   pub: 'Nos pubs', demo: 'Exemples de pubs', d3: 'Animation 3D', myth: 'Mythe ou vérité', loc: 'Communes et maires',
@@ -99,6 +107,23 @@ const SERVICES = [
   { id: 'dessin', nom: 'Dessin', prix: 2000, txt: 'Votre idée ou votre produit en dessin.' },
   { id: 'lancement', nom: 'Pack Lancement', prix: 30000, avant: 35000, txt: 'Pour lancer votre activité ou votre produit.', pack: ['Un logo ou une étiquette', 'Une affiche', 'Une vidéo pub'] },
   { id: 'visibilite', nom: 'Pack Visibilité', prix: 25000, avant: 30000, txt: 'Pour vous faire voir sur les réseaux.', pack: ['3 affiches professionnelles'] }
+];
+
+/* Page « Le studio » */
+const ETAPES = [
+  ['Vous décrivez votre projet', 'Dans la discussion ou directement sur WhatsApp.'],
+  ['Cheikh confirme', 'Le prix final et le délai, avant de commencer.'],
+  ['Vous versez l\'acompte', '50 % par Wave ou Orange Money.'],
+  ['Vous recevez votre création', 'Sur votre téléphone, avec 2 séries de modifications incluses.']
+];
+
+const QUESTIONS = [
+  ['Combien ça coûte ?', 'Les prix sont dans « Services et tarifs ». Une vidéo en 3D se fait sur demande : son prix dépend du projet.'],
+  ['En combien de temps ?', 'Le délai dépend du projet. Cheikh vous le donne avant de commencer.'],
+  ['Je n\'ai pas de belles photos. C\'est grave ?', 'Non. Envoyez ce que vous avez sur WhatsApp. Cheikh vous dit ce qui peut servir et ce qu\'il faut refaire.'],
+  ['Et si le résultat ne me plaît pas ?', '2 séries de modifications sont incluses dans le prix. Dites précisément ce que vous voulez changer.'],
+  ['Comment être sûr de payer la bonne personne ?', 'Payez seulement sur le numéro confirmé par Cheikh au 78 186 61 97. Ne donnez jamais votre code secret.'],
+  ['Que deviennent mes messages ici ?', 'Ils restent sur votre appareil. Cheikh ne les reçoit que si vous les envoyez sur WhatsApp.']
 ];
 
 const ASTUCES = [

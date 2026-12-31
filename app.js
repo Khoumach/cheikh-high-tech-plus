@@ -90,13 +90,16 @@ const MOYENS = PAIEMENT.filter(m => m.lien || m.numero), paieOk = MOYENS.length 
 document.querySelectorAll('[data-paie]').forEach(e => { e.hidden = !paieOk; });
 const lienMontant = (m, n) => { const u = new URL(m.lien); if (u.hostname === 'pay.wave.com') u.searchParams.set('amount', n); return u.href; };
 const paie = { part: 'acompte', moyen: '' };
+const produit = id => id === GUIDE.id ? GUIDE : svc(id);
 const calculPaie = () => {
-  const s = svc($('pserv').value), saisi = parseInt($('pmont').value.replace(/\D/g, ''), 10) || 0;
+  const s = produit($('pserv').value), saisi = parseInt($('pmont').value.replace(/\D/g, ''), 10) || 0;
   return { s, n: s ? (paie.part === 'acompte' ? s.prix / 2 : s.prix) : saisi };
 };
 const dessinerPaie = () => {
-  const { s, n } = calculPaie(), bon = n >= 100 && n <= 2000000;
-  $('pautre').hidden = !!s; $('ppart').hidden = !s;
+  const guide = $('pserv').value === GUIDE.id; if (guide) paie.part = 'total';
+  const { s, n } = calculPaie(), bon = n >= 100 && n <= 2000000, attend = guide && !$('pok').checked;
+  $('pautre').hidden = !!s; $('ppart').hidden = !s || guide; $('paccord').hidden = !guide; $('pmoyens').hidden = $('pfini').hidden = attend;
+  $('psuite').textContent = 'Joignez la capture du reçu. Cheikh vérifie que l\'argent est arrivé, puis ' + (guide ? 'vous envoie le guide en PDF sur WhatsApp.' : 'commence.');
   for (const b of $('ppart').children) b.setAttribute('aria-checked', String(b.dataset.p === paie.part));
   $('plib').textContent = s ? (paie.part === 'acompte' ? 'Acompte à payer' : 'Total à payer') : 'À payer'; $('psomme').textContent = bon ? cfa(n) : '…';
   $('pmoyens').replaceChildren(...MOYENS.map(m => {
@@ -109,16 +112,24 @@ const dessinerPaie = () => {
 };
 const dessinerFini = () => {
   const { s, n } = calculPaie();
-  $('pfini').href = wa(BONJOUR + 'je viens de payer ' + (n ? cfa(n).replace(/\u00a0/g, ' ') : '') + (paie.moyen ? ' par ' + paie.moyen : '') + '.\nPour : ' + (s ? s.nom + (paie.part === 'acompte' ? ' (acompte de 50 %)' : ' (total)') : 'montant convenu ensemble') + '\nJe vous envoie la capture du reçu.');
+  $('pfini').href = wa(BONJOUR + 'je viens de payer ' + (n ? cfa(n).replace(/\u00a0/g, ' ') : '') + (paie.moyen ? ' par ' + paie.moyen : '') + '.\nPour : ' + (s ? s.nom + (s === GUIDE ? ' en PDF' : paie.part === 'acompte' ? ' (acompte de 50 %)' : ' (total)') : 'montant convenu ensemble') + '\nJe vous envoie la capture du reçu.');
 };
-$('pserv').replaceChildren(...SERVICES.map(s => el('option', { value: s.id }, s.nom + ' : ' + cfa(s.prix))), el('option', { value: 'autre' }, 'Autre montant'));
-$('pserv').addEventListener('change', dessinerPaie); $('pmont').addEventListener('input', dessinerPaie);
+$('pserv').replaceChildren(...SERVICES.map(s => el('option', { value: s.id }, s.nom + ' : ' + cfa(s.prix))), el('option', { value: GUIDE.id }, GUIDE.nom + ' : ' + cfa(GUIDE.prix)), el('option', { value: 'autre' }, 'Autre montant'));
+$('pserv').addEventListener('change', () => { if ($('pserv').value !== GUIDE.id) paie.part = 'acompte'; dessinerPaie(); }); $('pok').addEventListener('change', dessinerPaie); $('pmont').addEventListener('input', dessinerPaie);
 $('ppart').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { paie.part = b.dataset.p; dessinerPaie(); } });
 if (paieOk) dessinerPaie();
 const allerPayer = id => { $('pserv').value = id || SERVICES[0].id; paie.part = 'acompte'; dessinerPaie(); location.hash = 'payer'; };
 
+/* ---------- guide payant ---------- */
+const coches = L => L.map(x => el('li', {}, ico('ok'), x));
+$('ggratuit').replaceChildren(...coches(GUIDE.gratuit)); $('gdedans').replaceChildren(...coches(GUIDE.dedans)); $('gprix').textContent = $('promoPrix').textContent = cfa(GUIDE.prix);
+$('gpages').textContent = 'Un PDF de ' + GUIDE.pages + ' pages, fait pour être lu sur téléphone. Dedans :';
+$('gapercu').replaceChildren(...GUIDE.apercu.map((u, i) => el('img', { src: u, alt: i ? 'Extrait du guide' : 'Couverture du guide', loading: 'lazy' })));
+$('gtuto').addEventListener('click', () => ouvrir(oeuvre('tiktak'), [oeuvre('tiktak')]));
+$('gachat').addEventListener('click', () => { if (paieOk) allerPayer(GUIDE.id); else window.open(wa(BONJOUR + 'je voudrais acheter le ' + GUIDE.nom + '.'), '_blank', 'noopener'); });
+
 /* ---------- l'assistant : reponses preparees ---------- */
-const IDEES = [['Voir les tarifs', 'prix'], ['Commander', 'panier'], ['Voir le portfolio', 'image'], ['Voir des vidéos', 'video'], ['Une astuce', 'idee']];
+const IDEES = [['Guide Tik Tak', 'idee'], ['Voir les tarifs', 'prix'], ['Commander', 'panier'], ['Voir le portfolio', 'image'], ['Voir des vidéos', 'video'], ['Une astuce', 'bulle']];
 const SUITE = ['Commander', 'Voir les tarifs', 'Une astuce', 'Parler à Cheikh'];
 let astuce = lire('cht.astuce', 0);
 /* petites fautes de frappe acceptees : une lettre de difference pour les mots de 5 lettres et plus */
@@ -147,6 +158,7 @@ const repondre = (c, brut) => {
     const m = 'je souhaite commander.\nNom : ' + brut + '\nService : ' + c.cmd.s + '\nProjet : ' + c.cmd.d, r = c.cmd; c.cmd = null;
     return { b: [T('Merci ' + brut + ' ! Votre demande est prête :\n\n**Service** : ' + r.s + '\n**Projet** : ' + r.d + '\n\nTouchez le bouton pour l\'envoyer à Cheikh. Vous pourrez ajouter vos photos dans WhatsApp.'), WAB('Envoyer sur WhatsApp', m), ...(paieOk && SERVICES.some(x => x.nom === r.s) ? [T('Quand Cheikh a confirmé, vous pouvez payer l\'acompte ici.'), { payer: SERVICES.find(x => x.nom === r.s).id }] : [])], s: ['Voir les tarifs', 'Voir des vidéos'] };
   }
+  if (/\btik ?tak\b|\beligib|\bguide\b(?! relig)|\bprets?\b.*\b(orange|argent|max ?it|banque)\b/.test(t)) return { b: [T('Voici l\'essentiel sur le prêt Tik Tak, gratuit\u00a0:\n\n' + GUIDE.gratuit.map(x => '• ' + x).join('\n') + '\n\nC\'est la banque qui décide. Nous n\'avons aucun lien avec Orange.'), { vid: ['tiktak'] }, T('Pour aller plus loin, le **guide complet** en PDF coûte **' + cfa(GUIDE.prix) + '**. Il ne garantit pas un prêt.'), { aller: ['guide', 'Voir le guide'] }], s: ['Parler à Cheikh', 'Voir les tarifs'] };
   const salut = contient(t, 'salam bonjour bonsoir salut hello coucou nanga_def asalamalekum assalamu'), bienvenue = { b: [T('Bonjour et bienvenue ! Je peux vous donner les tarifs, préparer votre commande ou vous montrer nos créations. Que voulez-vous ?')], s: IDEES.map(i => i[0]) };
   if (salut && t.split(/\s+/).length < 4 && !s) return bienvenue;
   if (contient(t, 'parler appeler contacter humain whatsapp numero telephone')) return contact();
@@ -160,6 +172,7 @@ const repondre = (c, brut) => {
   if (contient(t, 'commander commande devis voudrais veux besoin acheter')) return ouvrirCommande(c, s);
   if (contient(t, 'prix tarif tarifs combien cout coute cher budget niata nata')) return s ? { b: [fiche(s)], s: ['Commander : ' + s.nom, 'Voir les tarifs', 'Paiement'] } : { b: [T('Voici nos tarifs. Touchez un service pour le commander.'), { prix: 1 }, T('Acompte de 50 % pour démarrer, 2 séries de modifications incluses.')], s: ['Paiement', 'Délais', 'Parler à Cheikh'] };
   if (contient(t, 'installer installation telecharger ecran_d_accueil')) return { b: [T('Pour garder l\'application sur votre téléphone :\n\n**iPhone** : dans Safari, touchez Partager, puis « Sur l\'écran d\'accueil ».\n**Android** : dans Chrome, touchez le menu ⋮, puis « Ajouter à l\'écran d\'accueil ».')], s: SUITE };
+  if (contient(t, 'partager partage')) return { b: [T('Merci ! Envoyez l\'application à un ami ou à un client.'), { partage: 1 }], s: SUITE };
   const voir = contient(t, 'voir montre montrer regarder exemple exemples realisation realisations portfolio travaux');
   if (contient(t, 'portfolio porto_folio porto realisation realisations travaux creation creations') || (voir && contient(t, 'logo logos exemple exemples')) || (contient(t, '3d') && !s)) {
     const k = contient(t, 'logo logos') ? 'logo' : contient(t, '3d') ? '3d' : contient(t, 'affiche affiches') ? 'affiche' : '';
@@ -170,7 +183,7 @@ const repondre = (c, brut) => {
   if (voir || ser) { const L = ser ? SORTIES.filter(v => v[1] === ser[0]) : SORTIES.slice(0, 7); return { b: [T(ser ? 'Voici la série **' + SERIES[ser[0]] + '**.' : 'Voici quelques vidéos du studio. Touchez pour regarder.'), { vid: L.map(v => v[0]) }], s: ['Toutes les vidéos', 'Commander : Vidéo pub', 'Voir le portfolio'] }; }
   if (s) return { b: [fiche(s), s.id === 'video' ? { vid: SORTIES.filter(v => v[1] === 'pub' || v[1] === 'demo').map(v => v[0]) } : s.id === 'affiche' || s.id === 'visibilite' ? { porto: AFF } : s.id === 'branding' ? { porto: PORTFOLIO.filter(o => o.cat.includes('logo')).map(o => o.id) } : null].filter(Boolean), s: ['Commander : ' + s.nom, 'Voir les tarifs'] };
   if (contient(t, 'cheikh contact')) return contact();
-  if (contient(t, 'studio fondateur qui_etes qui_es presentation service services')) return { b: [T('**CHEIKH HIGH-TECH PLUS** est un studio créatif digital qui travaille à distance depuis le Sénégal. Fondateur et directeur créatif : Cheikh High-Tech.\n\nVidéos pub, affiches, logos, étiquettes, dessins et documentaires animés.')], s: SUITE };
+  if (contient(t, 'studio fondateur qui_etes qui_es presentation service services')) return { b: [T('**CHEIKH HIGH-TECH PLUS** est un studio créatif digital qui travaille à distance depuis le Sénégal. Fondateur et directeur créatif : Cheikh High-Tech.\n\nVidéos pub, affiches, logos, étiquettes, dessins et documentaires animés.'), { aller: ['studio', 'Voir le studio'] }], s: SUITE };
   if (contient(t, 'merci jerejef jarajef')) return { b: [T('Avec plaisir ! Je reste là si vous avez une autre question.')], s: SUITE };
   if (salut) return bienvenue;
   return { inconnu: 1, b: [T('Je n\'ai pas de réponse prête pour cette question. Cheikh peut vous répondre directement.'), WAB('Poser la question à Cheikh', 'j\'ai une question : ' + brut)], s: SUITE };
@@ -190,6 +203,7 @@ const bloc = b => {
   if (b.porto || b.aff) return el('div', { class: 'bande' }, ...(b.porto || b.aff).map(oeuvre).filter(Boolean).map(o => tuile(o)));
   if (b.aller) return el('a', { class: 'btn', href: '#' + b.aller[0] }, b.aller[1]);
   if (b.payer) return paieOk ? el('button', { class: 'btn', onclick: () => allerPayer(b.payer) }, ico('carte'), 'Payer en ligne') : el('span');
+  if (b.partage) return el('button', { class: 'btn', onclick: () => partager() }, ico('partage'), 'Partager l\'application');
   if (b.wa) return el('a', { class: 'btn wa', href: wa(b.wa[1]), target: '_blank', rel: 'noopener' }, ico('wa'), b.wa[0]);
   return el('span');
 };
@@ -277,9 +291,24 @@ const mettreTheme = () => { if (th) document.documentElement.dataset.theme = th;
 mettreTheme();
 $('theme').addEventListener('click', () => { const k = Object.keys(THEMES); th = k[(k.indexOf(th) + 1) % 3]; garder('cht.theme', th); mettreTheme(); });
 
+/* ---------- le studio : etapes, questions, installation, partage ---------- */
+$('setapes').replaceChildren(...ETAPES.map(([a, b]) => el('li', {}, el('b', {}, a), el('span', {}, b))));
+$('sfaq').replaceChildren(...QUESTIONS.map(([a, b]) => el('details', {}, el('summary', {}, a.replace(/ ([!?:])/g, '\u00a0$1')), el('p', {}, b.replace(/ ([!?:])/g, '\u00a0$1')))));
+const installee = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let invite = null; $('sinst').hidden = installee;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; });
+addEventListener('appinstalled', () => { invite = null; $('sinst').hidden = true; dire('Application installée'); });
+/* Android propose l'installation ; ailleurs, l'assistant explique comment faire */
+const installer = () => { if (invite) { const i = invite; invite = null; i.prompt(); } else envoyer('Comment installer l\'application ?'); };
+const partager = () => {
+  const url = location.origin + location.pathname, copie = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => dire('Lien copié')).catch(() => dire(url.replace('https://', '')));
+  if (navigator.share) navigator.share({ title: 'CHEIKH HIGH-TECH PLUS', text: 'Vidéos pub, affiches, logos et dessins :', url }).catch(e => { if (e.name !== 'AbortError') copie(); }); else copie();
+};
+$('sinst').addEventListener('click', installer); $('spart').addEventListener('click', partager);
+
 /* ---------- navigation ---------- */
 let page = 'accueil';
-const PAGES = ['accueil', 'portfolio', 'videos', 'tarifs', ...(paieOk ? ['payer'] : [])];
+const PAGES = ['accueil', 'portfolio', 'videos', 'tarifs', 'guide', 'studio', ...(paieOk ? ['payer'] : [])];
 const aller = p => { if (p === 'accueil' && !location.hash) router(); else if (location.hash === '#' + p) router(); else location.hash = p; };
 const router = () => {
   const h = location.hash.slice(1).replace(/^affiches$/, 'portfolio'); page = PAGES.includes(h) ? h : 'accueil';
@@ -287,7 +316,7 @@ const router = () => {
   document.querySelectorAll('nav [data-n]').forEach(a => { a.classList.toggle('on', a.dataset.n === page); if (a.dataset.n === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (document.body.classList.contains('menu')) menu(false); historique(); if (page === 'accueil' && c.m.length) enBas();
 };
-for (const id of ['waCote', 'waHaut']) $(id).href = wa(BONJOUR + 'je viens de votre application.');
+for (const id of ['waCote', 'waHaut', 'swa']) $(id).href = wa(BONJOUR + 'je viens de votre application.');
 nouvelle(); addEventListener('hashchange', router); router();
 
 /* le clavier du telephone reduit la hauteur visible : le champ reste au-dessus */
