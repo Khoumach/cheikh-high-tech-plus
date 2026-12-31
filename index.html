@@ -53,6 +53,7 @@
   <a class="li" href="#portfolio" data-n="portfolio"><svg><use href="#i-image"/></svg>Portfolio</a>
   <a class="li" href="#videos" data-n="videos"><svg><use href="#i-video"/></svg>Vidéos</a>
   <a class="li" href="#tarifs" data-n="tarifs"><svg><use href="#i-prix"/></svg>Services et tarifs</a>
+  <a class="li" href="#guide" data-n="guide"><svg><use href="#i-idee"/></svg>Guide Tik Tak</a>
   <a class="li" href="#payer" data-n="payer" data-paie hidden><svg><use href="#i-carte"/></svg>Payer en ligne</a>
  </nav>
  <div id="histo"></div>
@@ -75,6 +76,7 @@
    <div id="vide">
     <img class="rond" src="img/rond.webp" width="84" height="84" alt="">
     <h1>Que voulez-vous créer&nbsp;?</h1>
+    <a class="promo" href="#guide"><img src="guide/1.webp" alt="" width="45" height="80"><span><b>Guide Prêt Tik Tak</b><small>Comprendre un refus et se préparer. Prêt non garanti.</small></span><i id="promoPrix"></i></a>
     <div class="bande" id="une" aria-label="Créations à regarder"></div>
    </div>
    <div id="log" role="log" aria-live="polite" aria-label="Discussion"></div>
@@ -118,6 +120,24 @@
   <a class="btn" href="#payer" data-paie hidden style="margin-top:18px"><svg><use href="#i-carte"/></svg>Payer en ligne</a>
  </main>
 
+ <main class="vue" data-v="guide" hidden>
+  <div class="caisse">
+   <h1>Prêt Tik Tak : comprendre et se préparer</h1>
+   <p class="sous">Des explications indépendantes, sans lien avec Orange ni Orange Bank.</p>
+   <h2>L'essentiel, gratuit</h2>
+   <ul class="coches" id="ggratuit"></ul>
+   <button class="btn clair" id="gtuto"><svg><use href="#i-video"/></svg>Voir le tuto gratuit</button>
+   <h2>Le guide complet</h2>
+   <div class="bande" id="gapercu"></div>
+   <p id="gpages"></p>
+   <ul class="coches" id="gdedans"></ul>
+   <p class="mise"><b>Ce guide ne garantit pas un prêt.</b> C'est la banque qui décide. Cheikh n'est pas un agent Orange : il ne peut ni accorder, ni débloquer un prêt.</p>
+   <p class="somme"><span>Prix du guide</span><b id="gprix"></b></p>
+   <button class="btn" id="gachat">Acheter le guide</button>
+   <p class="garde">Vous recevez le PDF sur WhatsApp, dès que Cheikh a vérifié le paiement.</p>
+  </div>
+ </main>
+
  <main class="vue" data-v="payer" hidden>
   <div class="caisse">
    <h1>Payer en ligne</h1>
@@ -127,9 +147,10 @@
    <div id="pautre" hidden><label for="pmont">Montant convenu avec Cheikh, en F CFA</label><input id="pmont" type="text" inputmode="numeric" autocomplete="off" placeholder="Exemple : 15 000"></div>
    <div class="choix" id="ppart" role="radiogroup" aria-label="Acompte ou total"><button type="button" role="radio" data-p="acompte" aria-checked="true">Acompte 50 %</button><button type="button" role="radio" data-p="total" aria-checked="false">Total</button></div>
    <p class="somme"><span id="plib">À payer</span><b id="psomme" aria-live="polite"></b></p>
+   <label class="accord" id="paccord" hidden><input type="checkbox" id="pok"><span>J'ai compris : ce guide ne garantit pas un prêt. C'est la banque qui décide.</span></label>
    <div id="pmoyens"></div>
    <a class="btn wa" id="pfini" href="https://wa.me/221781866197" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>J'ai payé, prévenir Cheikh</a>
-   <p class="garde">Joignez la capture du reçu. Cheikh vérifie que l'argent est arrivé, puis commence. Ne donnez jamais votre code secret : le studio ne vous le demandera jamais.</p>
+   <p class="garde"><span id="psuite"></span> Ne donnez jamais votre code secret : le studio ne vous le demandera jamais.</p>
   </div>
  </main>
 </div>

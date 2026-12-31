@@ -9,8 +9,16 @@ const WHATSAPP = '221781866197';
    Ne jamais mettre ici un code secret, un mot de passe ou une cle API : ce fichier est public. */
 const PAIEMENT = [
   { id: 'wave', nom_moyen: 'Wave', lien: '', numero: '', nom: '' },
-  { id: 'om', nom_moyen: 'Orange Money', lien: '', numero: '', nom: '' }
+  { id: 'om', nom_moyen: 'Orange Money', lien: '', numero: '78 186 61 97', nom: '' }
 ];
+
+/* Guide payant. Le fichier PDF n'est PAS dans ce depot public : Cheikh l'envoie sur WhatsApp apres avoir verifie le paiement. */
+const GUIDE = {
+  id: 'guide', nom: 'Guide Prêt Tik Tak', prix: 5000, pages: 12,
+  gratuit: ['Pour vérifier : ouvrez Max it, puis Banque, puis Tik Tak. Ou composez #144*33#.', 'Il faut 18 ans et au moins 6 mois d\'usage régulier d\'Orange Money.', 'Un prêt impayé bloque toute nouvelle demande. Remboursez-le d\'abord.'],
+  dedans: ['Les conditions à réunir, à cocher une par une', 'Les réglages à vérifier dans Max it et en agence', 'Les causes d\'un refus et quoi faire pour chacune', 'Un suivi sur 6 mois à remplir', 'Une fiche pour calculer le vrai coût du prêt', 'Quoi faire après un retard, avec un message prêt pour la banque'],
+  apercu: ['guide/1.webp', 'guide/2.webp', 'guide/3.webp', 'guide/4.webp']
+};
 
 const SERIES = {
   pub: 'Nos pubs', demo: 'Exemples de pubs', d3: 'Animation 3D', myth: 'Mythe ou vérité', loc: 'Communes et maires',

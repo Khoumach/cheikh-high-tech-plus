@@ -90,13 +90,16 @@ const MOYENS = PAIEMENT.filter(m => m.lien || m.numero), paieOk = MOYENS.length 
 document.querySelectorAll('[data-paie]').forEach(e => { e.hidden = !paieOk; });
 const lienMontant = (m, n) => { const u = new URL(m.lien); if (u.hostname === 'pay.wave.com') u.searchParams.set('amount', n); return u.href; };
 const paie = { part: 'acompte', moyen: '' };
+const produit = id => id === GUIDE.id ? GUIDE : svc(id);
 const calculPaie = () => {
-  const s = svc($('pserv').value), saisi = parseInt($('pmont').value.replace(/\D/g, ''), 10) || 0;
+  const s = produit($('pserv').value), saisi = parseInt($('pmont').value.replace(/\D/g, ''), 10) || 0;
   return { s, n: s ? (paie.part === 'acompte' ? s.prix / 2 : s.prix) : saisi };
 };
 const dessinerPaie = () => {
-  const { s, n } = calculPaie(), bon = n >= 100 && n <= 2000000;
-  $('pautre').hidden = !!s; $('ppart').hidden = !s;
+  const guide = $('pserv').value === GUIDE.id; if (guide) paie.part = 'total';
+  const { s, n } = calculPaie(), bon = n >= 100 && n <= 2000000, attend = guide && !$('pok').checked;
+  $('pautre').hidden = !!s; $('ppart').hidden = !s || guide; $('paccord').hidden = !guide; $('pmoyens').hidden = $('pfini').hidden = attend;
+  $('psuite').textContent = 'Joignez la capture du reçu. Cheikh vérifie que l\'argent est arrivé, puis ' + (guide ? 'vous envoie le guide en PDF sur WhatsApp.' : 'commence.');
   for (const b of $('ppart').children) b.setAttribute('aria-checked', String(b.dataset.p === paie.part));
   $('plib').textContent = s ? (paie.part === 'acompte' ? 'Acompte à payer' : 'Total à payer') : 'À payer'; $('psomme').textContent = bon ? cfa(n) : '…';
   $('pmoyens').replaceChildren(...MOYENS.map(m => {
@@ -109,16 +112,24 @@ const dessinerPaie = () => {
 };
 const dessinerFini = () => {
   const { s, n } = calculPaie();
-  $('pfini').href = wa(BONJOUR + 'je viens de payer ' + (n ? cfa(n).replace(/\u00a0/g, ' ') : '') + (paie.moyen ? ' par ' + paie.moyen : '') + '.\nPour : ' + (s ? s.nom + (paie.part === 'acompte' ? ' (acompte de 50 %)' : ' (total)') : 'montant convenu ensemble') + '\nJe vous envoie la capture du reçu.');
+  $('pfini').href = wa(BONJOUR + 'je viens de payer ' + (n ? cfa(n).replace(/\u00a0/g, ' ') : '') + (paie.moyen ? ' par ' + paie.moyen : '') + '.\nPour : ' + (s ? s.nom + (s === GUIDE ? ' en PDF' : paie.part === 'acompte' ? ' (acompte de 50 %)' : ' (total)') : 'montant convenu ensemble') + '\nJe vous envoie la capture du reçu.');
 };
-$('pserv').replaceChildren(...SERVICES.map(s => el('option', { value: s.id }, s.nom + ' : ' + cfa(s.prix))), el('option', { value: 'autre' }, 'Autre montant'));
-$('pserv').addEventListener('change', dessinerPaie); $('pmont').addEventListener('input', dessinerPaie);
+$('pserv').replaceChildren(...SERVICES.map(s => el('option', { value: s.id }, s.nom + ' : ' + cfa(s.prix))), el('option', { value: GUIDE.id }, GUIDE.nom + ' : ' + cfa(GUIDE.prix)), el('option', { value: 'autre' }, 'Autre montant'));
+$('pserv').addEventListener('change', () => { if ($('pserv').value !== GUIDE.id) paie.part = 'acompte'; dessinerPaie(); }); $('pok').addEventListener('change', dessinerPaie); $('pmont').addEventListener('input', dessinerPaie);
 $('ppart').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { paie.part = b.dataset.p; dessinerPaie(); } });
 if (paieOk) dessinerPaie();
 const allerPayer = id => { $('pserv').value = id || SERVICES[0].id; paie.part = 'acompte'; dessinerPaie(); location.hash = 'payer'; };
 
+/* ---------- guide payant ---------- */
+const coches = L => L.map(x => el('li', {}, ico('ok'), x));
+$('ggratuit').replaceChildren(...coches(GUIDE.gratuit)); $('gdedans').replaceChildren(...coches(GUIDE.dedans)); $('gprix').textContent = $('promoPrix').textContent = cfa(GUIDE.prix);
+$('gpages').textContent = 'Un PDF de ' + GUIDE.pages + ' pages, fait pour être lu sur téléphone. Dedans :';
+$('gapercu').replaceChildren(...GUIDE.apercu.map((u, i) => el('img', { src: u, alt: i ? 'Extrait du guide' : 'Couverture du guide', loading: 'lazy' })));
+$('gtuto').addEventListener('click', () => ouvrir(oeuvre('tiktak'), [oeuvre('tiktak')]));
+$('gachat').addEventListener('click', () => { if (paieOk) allerPayer(GUIDE.id); else window.open(wa(BONJOUR + 'je voudrais acheter le ' + GUIDE.nom + '.'), '_blank', 'noopener'); });
+
 /* ---------- l'assistant : reponses preparees ---------- */
-const IDEES = [['Voir les tarifs', 'prix'], ['Commander', 'panier'], ['Voir le portfolio', 'image'], ['Voir des vidéos', 'video'], ['Une astuce', 'idee']];
+const IDEES = [['Guide Tik Tak', 'idee'], ['Voir les tarifs', 'prix'], ['Commander', 'panier'], ['Voir le portfolio', 'image'], ['Voir des vidéos', 'video'], ['Une astuce', 'bulle']];
 const SUITE = ['Commander', 'Voir les tarifs', 'Une astuce', 'Parler à Cheikh'];
 let astuce = lire('cht.astuce', 0);
 /* petites fautes de frappe acceptees : une lettre de difference pour les mots de 5 lettres et plus */
@@ -147,6 +158,7 @@ const repondre = (c, brut) => {
     const m = 'je souhaite commander.\nNom : ' + brut + '\nService : ' + c.cmd.s + '\nProjet : ' + c.cmd.d, r = c.cmd; c.cmd = null;
     return { b: [T('Merci ' + brut + ' ! Votre demande est prête :\n\n**Service** : ' + r.s + '\n**Projet** : ' + r.d + '\n\nTouchez le bouton pour l\'envoyer à Cheikh. Vous pourrez ajouter vos photos dans WhatsApp.'), WAB('Envoyer sur WhatsApp', m), ...(paieOk && SERVICES.some(x => x.nom === r.s) ? [T('Quand Cheikh a confirmé, vous pouvez payer l\'acompte ici.'), { payer: SERVICES.find(x => x.nom === r.s).id }] : [])], s: ['Voir les tarifs', 'Voir des vidéos'] };
   }
+  if (/\btik ?tak\b|\beligib|\bguide\b(?! relig)|\bprets?\b.*\b(orange|argent|max ?it|banque)\b/.test(t)) return { b: [T('Voici l\'essentiel sur le prêt Tik Tak, gratuit\u00a0:\n\n' + GUIDE.gratuit.map(x => '• ' + x).join('\n') + '\n\nC\'est la banque qui décide. Nous n\'avons aucun lien avec Orange.'), { vid: ['tiktak'] }, T('Pour aller plus loin, le **guide complet** en PDF coûte **' + cfa(GUIDE.prix) + '**. Il ne garantit pas un prêt.'), { aller: ['guide', 'Voir le guide'] }], s: ['Parler à Cheikh', 'Voir les tarifs'] };
   const salut = contient(t, 'salam bonjour bonsoir salut hello coucou nanga_def asalamalekum assalamu'), bienvenue = { b: [T('Bonjour et bienvenue ! Je peux vous donner les tarifs, préparer votre commande ou vous montrer nos créations. Que voulez-vous ?')], s: IDEES.map(i => i[0]) };
   if (salut && t.split(/\s+/).length < 4 && !s) return bienvenue;
   if (contient(t, 'parler appeler contacter humain whatsapp numero telephone')) return contact();
@@ -279,7 +291,7 @@ $('theme').addEventListener('click', () => { const k = Object.keys(THEMES); th =
 
 /* ---------- navigation ---------- */
 let page = 'accueil';
-const PAGES = ['accueil', 'portfolio', 'videos', 'tarifs', ...(paieOk ? ['payer'] : [])];
+const PAGES = ['accueil', 'portfolio', 'videos', 'tarifs', 'guide', ...(paieOk ? ['payer'] : [])];
 const aller = p => { if (p === 'accueil' && !location.hash) router(); else if (location.hash === '#' + p) router(); else location.hash = p; };
 const router = () => {
   const h = location.hash.slice(1).replace(/^affiches$/, 'portfolio'); page = PAGES.includes(h) ? h : 'accueil';

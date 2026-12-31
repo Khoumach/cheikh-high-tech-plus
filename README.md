@@ -13,5 +13,6 @@ Interface en forme de messagerie d'assistant : discussion au centre, barre laté
 | `sw.js` | Ouverture hors ligne (changer `cht-v4` quand une image déjà publiée est remplacée) |
 | `v/`, `p/` | Vidéos et leurs couvertures (même nom de fichier) |
 | `porto/`, `aff/` | Images du portfolio |
+| `guide/` | Extraits du guide payant. Le PDF complet ne doit jamais être ajouté à ce dépôt public |
 
 Aucune donnée n'est envoyée à un serveur : les discussions restent sur l'appareil du visiteur.

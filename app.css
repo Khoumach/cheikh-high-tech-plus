@@ -140,3 +140,14 @@ dialog.paysage{width:min(94vw,900px)}
 .x{position:absolute;top:10px;right:10px;border-radius:50%;background:rgba(0,0,0,.6)!important;color:#fff;z-index:2}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(110px + env(safe-area-inset-bottom));background:var(--plein);color:var(--surplein);border-radius:999px;padding:4px 8px 4px 20px;display:flex;align-items:center;gap:10px;z-index:30;white-space:nowrap}#toast button{min-height:44px;padding:0 12px;font-weight:600;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* guide */
+.caisse h2{font-size:20px;line-height:1.25;margin-top:14px}.coches{list-style:none;display:grid;gap:10px;padding:0;margin:0}.coches li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;line-height:1.45}.coches svg{width:20px;height:20px;margin-top:2px}
+#gapercu img{flex:none;width:168px;aspect-ratio:9/16;object-fit:cover;border-radius:14px;border:1px solid var(--trait)}
+.mise{background:var(--bulle);border-radius:18px;padding:14px 16px;line-height:1.5}
+.caisse label.accord{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;font-weight:400;line-height:1.45;background:var(--bulle);border-radius:18px;padding:14px 16px;cursor:pointer}.caisse label.accord[hidden]{display:none}.caisse .accord input{width:24px;height:24px;margin:0;padding:0;accent-color:var(--plein)}
+.btn.clair{background:var(--bulle);color:var(--encre)}.btn.clair svg{fill:none}.caisse .bande{margin-inline:-16px;scroll-padding-inline:16px}
+.promo{display:grid;grid-template-columns:45px minmax(0,1fr) auto;gap:14px;align-items:center;width:calc(100% - 32px);max-width:520px;margin-top:4px;padding:10px 16px 10px 10px;border-radius:20px;background:#04060c;color:#fff;border:1px solid #2b3246;text-align:start}
+.promo img{width:45px;height:80px;object-fit:cover;border-radius:8px;border:1px solid #2b3246}.promo span{display:grid;gap:3px}.promo b{font-size:17px;font-weight:600;line-height:1.25}.promo small{font-size:14px;line-height:1.4;color:#c3cadb}.promo i{font-style:normal;font-weight:600;font-size:18px;color:#f5b814;white-space:nowrap}
+@media(hover:hover){.promo:hover{border-color:#f5b814}}
+@media(max-height:680px){#vide .rond{width:56px;height:56px}#vide{gap:12px}}
+@media(max-width:350px){.promo{grid-template-columns:minmax(0,1fr) auto;padding-left:16px}.promo img{display:none}}
