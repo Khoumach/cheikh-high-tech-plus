@@ -2,6 +2,16 @@
 /* Contenu de l'application : c'est ici qu'on ajoute une vidéo, une affiche ou un prix. */
 const WHATSAPP = '221781866197';
 
+/* Paiement en ligne. Tant qu'une ligne est vide, ce moyen reste cache ; si tout est vide, la page Payer est cachee.
+   lien   : lien de paiement marchand (Wave Business : https://pay.wave.com/m/.../c/sn/). L'application y ajoute le montant.
+   numero : numero qui recoit l'argent, si vous n'avez pas de lien marchand.
+   nom    : nom que le client doit voir avant de valider.
+   Ne jamais mettre ici un code secret, un mot de passe ou une cle API : ce fichier est public. */
+const PAIEMENT = [
+  { id: 'wave', nom_moyen: 'Wave', lien: '', numero: '', nom: '' },
+  { id: 'om', nom_moyen: 'Orange Money', lien: '', numero: '', nom: '' }
+];
+
 const SERIES = {
   pub: 'Nos pubs', demo: 'Exemples de pubs', myth: 'Mythe ou vérité', loc: 'Communes et maires',
   tuto: 'Tutos', hip: 'Hip-hop Galsen', hist: 'Personnalités', rel: 'Guides religieux'

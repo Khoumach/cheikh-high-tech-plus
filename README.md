@@ -7,6 +7,7 @@ Interface en forme de messagerie d'assistant : discussion au centre, barre laté
 | Fichier | Rôle |
 | --- | --- |
 | `data.js` | Vidéos, affiches, services, prix et astuces : c'est le fichier à modifier pour mettre à jour le contenu |
+| `data.js`, bloc `PAIEMENT` | Lien ou numéro Wave et Orange Money ; la page « Payer en ligne » reste cachée tant qu'il est vide |
 | `app.js` | Assistant, historique, navigation, lecteur |
 | `app.css` | Style clair et sombre |
 | `sw.js` | Ouverture hors ligne (changer `cht-v4` quand une image déjà publiée est remplacée) |

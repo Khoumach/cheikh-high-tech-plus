@@ -117,6 +117,16 @@ main{flex:1;min-height:0}
 @media(max-width:560px){.services article{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.services b{grid-row:1}.services p{grid-column:1/3}.services .btn{grid-row:3;grid-column:1/3;margin-top:8px}}
 .regles{display:grid;gap:10px;margin-top:22px!important}
 
+/* paiement */
+.vue>.caisse{max-width:520px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.caisse .sous{margin-block:-4px 6px!important}
+.caisse label{font-weight:600}.caisse select,.caisse input{width:100%;height:52px;border-radius:16px;border:1px solid var(--trait);background:var(--champ);color:inherit;font:inherit;padding:0 16px}#pautre{display:grid;gap:8px}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bulle);border-radius:999px;padding:4px}.choix button{min-height:44px;border-radius:999px;text-align:center}.choix [aria-checked=true]{background:var(--plein);color:var(--surplein);font-weight:600}
+.somme{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px;padding:6px 2px;color:var(--doux)}.somme b{font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-.03em;color:var(--encre);font-variant-numeric:tabular-nums}
+#pmoyens{display:grid;gap:12px}.moyen{display:grid;gap:6px}.moyen small{font-size:14px;color:var(--doux);text-align:center}.moyen small b{color:var(--encre);font-weight:600}.caisse .btn{min-height:52px}
+.btn.wave{background:#1dc8f2;color:#04202a}.btn.om{background:#ff7900;color:#1a0c00}.btn[aria-disabled]{opacity:.4;pointer-events:none}
+.num{border:1px solid var(--trait);border-radius:20px;padding:14px 16px}.num div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.num strong{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.num small{text-align:start}.caisse .num .btn{min-height:44px}
+.garde{font-size:14px;color:var(--doux);line-height:1.5}
+
 /* lecteur */
 dialog{border:0;padding:0;width:min(94vw,440px);max-width:none;max-height:none;background:var(--fond);color:var(--encre);border-radius:24px;overflow:hidden;position:fixed;inset:0;margin:auto;height:fit-content}
 dialog::backdrop{background:rgba(0,0,0,.8)}

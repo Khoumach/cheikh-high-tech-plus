@@ -62,6 +62,38 @@ $('packs').replaceChildren(...SERVICES.filter(s => s.pack).map(s => el('article'
 $('services').replaceChildren(...SERVICES.filter(s => !s.pack).map(s => el('article', {}, el('h2', {}, s.nom), el('b', {}, cfa(s.prix)), commander(s), el('p', {}, s.txt))));
 document.querySelectorAll('.regles li').forEach(li => li.prepend(ico('ok')));
 
+/* ---------- paiement en ligne ---------- */
+const MOYENS = PAIEMENT.filter(m => m.lien || m.numero), paieOk = MOYENS.length > 0;
+document.querySelectorAll('[data-paie]').forEach(e => { e.hidden = !paieOk; });
+const lienMontant = (m, n) => { const u = new URL(m.lien); if (u.hostname === 'pay.wave.com') u.searchParams.set('amount', n); return u.href; };
+const paie = { part: 'acompte', moyen: '' };
+const calculPaie = () => {
+  const s = svc($('pserv').value), saisi = parseInt($('pmont').value.replace(/\D/g, ''), 10) || 0;
+  return { s, n: s ? (paie.part === 'acompte' ? s.prix / 2 : s.prix) : saisi };
+};
+const dessinerPaie = () => {
+  const { s, n } = calculPaie(), bon = n >= 100 && n <= 2000000;
+  $('pautre').hidden = !!s; $('ppart').hidden = !s;
+  for (const b of $('ppart').children) b.setAttribute('aria-checked', String(b.dataset.p === paie.part));
+  $('plib').textContent = s ? (paie.part === 'acompte' ? 'Acompte à payer' : 'Total à payer') : 'À payer'; $('psomme').textContent = bon ? cfa(n) : '…';
+  $('pmoyens').replaceChildren(...MOYENS.map(m => {
+    const pris = () => { paie.moyen = m.nom_moyen; dessinerFini(); };
+    const qui = m.nom ? el('small', {}, 'Nom à vérifier : ', el('b', {}, m.nom)) : null;
+    if (m.lien) return el('div', { class: 'moyen' }, el('a', { class: 'btn ' + m.id, target: '_blank', rel: 'noopener', onclick: pris, ...(bon ? { href: lienMontant(m, n) } : { 'aria-disabled': 'true' }) }, 'Payer avec ' + m.nom_moyen), qui);
+    return el('div', { class: 'moyen num' }, el('p', {}, 'Avec ', el('b', {}, m.nom_moyen), ' : envoyez ', el('b', {}, bon ? cfa(n) : 'le montant'), ' au'), el('div', {}, el('strong', {}, m.numero), el('button', { type: 'button', class: 'btn ' + m.id, onclick: () => { pris(); const d = m.numero.replace(/\s/g, ''); (navigator.clipboard ? navigator.clipboard.writeText(d) : Promise.reject()).then(() => dire('Numéro copié')).catch(() => dire('Copie impossible : notez le numéro')); } }, 'Copier')), qui);
+  }));
+  dessinerFini();
+};
+const dessinerFini = () => {
+  const { s, n } = calculPaie();
+  $('pfini').href = wa(BONJOUR + 'je viens de payer ' + (n ? cfa(n).replace(/\u00a0/g, ' ') : '') + (paie.moyen ? ' par ' + paie.moyen : '') + '.\nPour : ' + (s ? s.nom + (paie.part === 'acompte' ? ' (acompte de 50 %)' : ' (total)') : 'montant convenu ensemble') + '\nJe vous envoie la capture du reçu.');
+};
+$('pserv').replaceChildren(...SERVICES.map(s => el('option', { value: s.id }, s.nom + ' : ' + cfa(s.prix))), el('option', { value: 'autre' }, 'Autre montant'));
+$('pserv').addEventListener('change', dessinerPaie); $('pmont').addEventListener('input', dessinerPaie);
+$('ppart').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { paie.part = b.dataset.p; dessinerPaie(); } });
+if (paieOk) dessinerPaie();
+const allerPayer = id => { $('pserv').value = id || SERVICES[0].id; paie.part = 'acompte'; dessinerPaie(); location.hash = 'payer'; };
+
 /* ---------- l'assistant : reponses preparees ---------- */
 const IDEES = [['Voir les tarifs', 'prix'], ['Commander', 'panier'], ['Voir des vidéos', 'video'], ['Une astuce', 'idee'], ['Voir les affiches', 'image']];
 const SUITE = ['Commander', 'Voir les tarifs', 'Une astuce', 'Parler à Cheikh'];
@@ -89,14 +121,14 @@ const repondre = (c, brut) => {
     if (c.cmd.pas === 1) { if (s) return ouvrirCommande(c, s); c.cmd = null; const autre = t !== 'autre demande' && repondre(c, brut); if (autre && !autre.inconnu) return autre; c.cmd = { pas: 2, s: brut }; return { b: [T('C\'est noté.\n\nDécrivez votre projet en quelques mots : le produit, le message, la date souhaitée.')], s: ['Annuler'] }; }
     if (c.cmd.pas === 2) { c.cmd.d = brut; c.cmd.pas = 3; return { b: [T('Dernière question : quel est votre nom, ou celui de votre entreprise ?')], s: ['Annuler'] }; }
     const m = 'je souhaite commander.\nNom : ' + brut + '\nService : ' + c.cmd.s + '\nProjet : ' + c.cmd.d, r = c.cmd; c.cmd = null;
-    return { b: [T('Merci ' + brut + ' ! Votre demande est prête :\n\n**Service** : ' + r.s + '\n**Projet** : ' + r.d + '\n\nTouchez le bouton pour l\'envoyer à Cheikh. Vous pourrez ajouter vos photos dans WhatsApp.'), WAB('Envoyer sur WhatsApp', m)], s: ['Voir les tarifs', 'Voir des vidéos'] };
+    return { b: [T('Merci ' + brut + ' ! Votre demande est prête :\n\n**Service** : ' + r.s + '\n**Projet** : ' + r.d + '\n\nTouchez le bouton pour l\'envoyer à Cheikh. Vous pourrez ajouter vos photos dans WhatsApp.'), WAB('Envoyer sur WhatsApp', m), ...(paieOk && SERVICES.some(x => x.nom === r.s) ? [T('Quand Cheikh a confirmé, vous pouvez payer l\'acompte ici.'), { payer: SERVICES.find(x => x.nom === r.s).id }] : [])], s: ['Voir les tarifs', 'Voir des vidéos'] };
   }
   const salut = contient(t, 'salam bonjour bonsoir salut hello coucou nanga_def asalamalekum assalamu'), bienvenue = { b: [T('Bonjour et bienvenue ! Je peux vous donner les tarifs, préparer votre commande ou vous montrer nos créations. Que voulez-vous ?')], s: IDEES.map(i => i[0]) };
   if (salut && t.split(/\s+/).length < 4 && !s) return bienvenue;
   if (contient(t, 'parler appeler contacter humain whatsapp numero telephone')) return contact();
   if (contient(t, 'chatgpt gpt robot ia intelligence_artificielle')) return { b: [T('Non, je ne suis pas ChatGPT. Je suis l\'assistant automatique de CHEIKH HIGH-TECH PLUS : mes réponses sont préparées par le studio. Pour une vraie discussion, Cheikh vous répond sur WhatsApp.'), WAB('Écrire à Cheikh', 'je viens de votre application.')], s: SUITE };
   if (contient(t, 'astuce astuces conseil conseils idee idees')) { const a = ASTUCES[astuce % ASTUCES.length]; garder('cht.astuce', ++astuce); return { b: [T(a)], s: ['Une autre astuce', 'Commander', 'Voir les tarifs'] }; }
-  if (contient(t, 'paiement payer paye acompte avance wave orange_money virement')) return { b: [T('Pour démarrer, vous versez un **acompte de 50 %** par Wave ou Orange Money. Le reste se règle avec Cheikh.\n\nNe payez que sur le numéro confirmé par Cheikh au 78 186 61 97.')], s: ['Commander', 'Voir les tarifs', 'Parler à Cheikh'] };
+  if (contient(t, 'paiement payer paye acompte avance wave orange_money virement')) return { b: [T('Pour démarrer, vous versez un **acompte de 50 %** par Wave ou Orange Money. Le reste se règle avec Cheikh.' + (paieOk ? '' : '\n\nNe payez que sur le numéro confirmé par Cheikh au 78 186 61 97.')), paieOk ? { payer: s ? s.id : SERVICES[0].id } : null].filter(Boolean), s: ['Commander', 'Voir les tarifs', 'Parler à Cheikh'] };
   if (contient(t, 'modification modifications modifier retouche retouches corriger changer')) return { b: [T('Oui : **2 séries de modifications** sont incluses dans le prix.')], s: ['Commander', 'Voir les tarifs'] };
   if (contient(t, 'delai delais quand combien_de_temps urgent urgence')) return { b: [T('Le délai dépend du projet. Cheikh vous le confirme sur WhatsApp avant de commencer.'), WAB('Demander le délai', 'quel est le délai pour mon projet ?')], s: ['Commander', 'Voir les tarifs'] };
   if (contient(t, 'livraison livrer livrez ville region dakar thies touba adresse situe ou_etes ou_se_trouve distance')) return { b: [T('Le studio travaille **à distance, partout au Sénégal**. Vous recevez vos fichiers sur votre téléphone : pas besoin de vous déplacer.')], s: ['Commander', 'Voir les tarifs'] };
@@ -128,6 +160,7 @@ const bloc = b => {
   if (b.prix) return el('div', { class: 'liste' }, ...SERVICES.map(s => el('button', { onclick: () => envoyer('Commander : ' + s.nom) }, el('b', {}, s.nom), el('small', {}, s.pack ? s.pack.map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x).join(' + ') : s.txt), el('i', {}, cfa(s.prix)))));
   if (b.vid) return el('div', { class: 'bande' }, ...b.vid.map(k => VIDEOS.find(v => v[0] === k)).filter(Boolean).map(vignette));
   if (b.aff) return el('div', { class: 'bande' }, ...b.aff.map(k => AFFICHES.find(a => a[0] === k)).filter(Boolean).map(visuel));
+  if (b.payer) return paieOk ? el('button', { class: 'btn', onclick: () => allerPayer(b.payer) }, ico('carte'), 'Payer en ligne') : el('span');
   if (b.wa) return el('a', { class: 'btn wa', href: wa(b.wa[1]), target: '_blank', rel: 'noopener' }, ico('wa'), b.wa[0]);
   return el('span');
 };
@@ -217,7 +250,7 @@ $('theme').addEventListener('click', () => { const k = Object.keys(THEMES); th =
 
 /* ---------- navigation ---------- */
 let page = 'accueil';
-const PAGES = ['accueil', 'videos', 'affiches', 'tarifs'];
+const PAGES = ['accueil', 'videos', 'affiches', 'tarifs', ...(paieOk ? ['payer'] : [])];
 const aller = p => { if (p === 'accueil' && !location.hash) router(); else if (location.hash === '#' + p) router(); else location.hash = p; };
 const router = () => {
   const h = location.hash.slice(1); page = PAGES.includes(h) ? h : 'accueil';
