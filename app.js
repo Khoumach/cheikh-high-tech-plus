@@ -171,7 +171,7 @@ const repondre = (c, brut) => {
   if (contient(t, '3d') && contient(t, 'prix tarif tarifs combien cout coute niata nata')) return { b: [T('Le prix d\'une vidéo en 3D dépend du projet. Demandez-le directement à Cheikh.'), WAB('Demander un prix 3D', 'je voudrais connaître le prix d\'une vidéo en 3D.')], s: ['Voir les tarifs', 'Voir des vidéos'] };
   if (contient(t, 'commander commande devis voudrais veux besoin acheter')) return ouvrirCommande(c, s);
   if (contient(t, 'prix tarif tarifs combien cout coute cher budget niata nata')) return s ? { b: [fiche(s)], s: ['Commander : ' + s.nom, 'Voir les tarifs', 'Paiement'] } : { b: [T('Voici nos tarifs. Touchez un service pour le commander.'), { prix: 1 }, T('Acompte de 50 % pour démarrer, 2 séries de modifications incluses.')], s: ['Paiement', 'Délais', 'Parler à Cheikh'] };
-  if (contient(t, 'installer installation telecharger ecran_d_accueil')) return { b: [T('Pour garder l\'application sur votre téléphone :\n\n**iPhone** : dans Safari, touchez Partager, puis « Sur l\'écran d\'accueil ».\n**Android** : dans Chrome, touchez le menu ⋮, puis « Ajouter à l\'écran d\'accueil ».')], s: SUITE };
+  if (contient(t, 'installer installation telecharger ecran_d_accueil')) return { b: [T('Pour garder l\'application sur votre téléphone :\n\n**iPhone** : dans Safari, touchez Partager (le carré avec une flèche), puis « Sur l\'écran d\'accueil », puis « Ajouter ».\n\n**Android** : dans Chrome, touchez le menu ⋮, puis « Ajouter à l\'écran d\'accueil ».\n\nSi le lien s\'est ouvert dans TikTok ou Facebook, ouvrez-le d\'abord dans Safari ou Chrome.')], s: SUITE };
   if (contient(t, 'partager partage')) return { b: [T('Merci ! Envoyez l\'application à un ami ou à un client.'), { partage: 1 }], s: SUITE };
   const voir = contient(t, 'voir montre montrer regarder exemple exemples realisation realisations portfolio travaux');
   if (contient(t, 'portfolio porto_folio porto realisation realisations travaux creation creations') || (voir && contient(t, 'logo logos exemple exemples')) || (contient(t, '3d') && !s)) {
@@ -295,16 +295,16 @@ $('theme').addEventListener('click', () => { const k = Object.keys(THEMES); th =
 $('setapes').replaceChildren(...ETAPES.map(([a, b]) => el('li', {}, el('b', {}, a), el('span', {}, b))));
 $('sfaq').replaceChildren(...QUESTIONS.map(([a, b]) => el('details', {}, el('summary', {}, a.replace(/ ([!?:])/g, '\u00a0$1')), el('p', {}, b.replace(/ ([!?:])/g, '\u00a0$1')))));
 const installee = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-let invite = null; $('sinst').hidden = installee;
+let invite = null; const cacherInst = () => { $('sinst').hidden = $('minst').hidden = true; }; if (installee) cacherInst();
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; });
-addEventListener('appinstalled', () => { invite = null; $('sinst').hidden = true; dire('Application installée'); });
+addEventListener('appinstalled', () => { invite = null; cacherInst(); dire('Application installée'); });
 /* Android propose l'installation ; ailleurs, l'assistant explique comment faire */
 const installer = () => { if (invite) { const i = invite; invite = null; i.prompt(); } else envoyer('Comment installer l\'application ?'); };
 const partager = () => {
   const url = location.origin + location.pathname, copie = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => dire('Lien copié')).catch(() => dire(url.replace('https://', '')));
   if (navigator.share) navigator.share({ title: 'CHEIKH HIGH-TECH PLUS', text: 'Vidéos pub, affiches, logos et dessins :', url }).catch(e => { if (e.name !== 'AbortError') copie(); }); else copie();
 };
-$('sinst').addEventListener('click', installer); $('spart').addEventListener('click', partager);
+$('sinst').addEventListener('click', installer); $('minst').addEventListener('click', () => { if (document.body.classList.contains('menu')) menu(false); if (!invite) { nouvelle(); aller('accueil'); } installer(); }); $('spart').addEventListener('click', partager);
 
 /* ---------- navigation ---------- */
 let page = 'accueil';
