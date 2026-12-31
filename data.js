@@ -109,6 +109,23 @@ const SERVICES = [
   { id: 'visibilite', nom: 'Pack Visibilité', prix: 25000, avant: 30000, txt: 'Pour vous faire voir sur les réseaux.', pack: ['3 affiches professionnelles'] }
 ];
 
+/* Page « Le studio » */
+const ETAPES = [
+  ['Vous décrivez votre projet', 'Dans la discussion ou directement sur WhatsApp.'],
+  ['Cheikh confirme', 'Le prix final et le délai, avant de commencer.'],
+  ['Vous versez l\'acompte', '50 % par Wave ou Orange Money.'],
+  ['Vous recevez votre création', 'Sur votre téléphone, avec 2 séries de modifications incluses.']
+];
+
+const QUESTIONS = [
+  ['Combien ça coûte ?', 'Les prix sont dans « Services et tarifs ». Une vidéo en 3D se fait sur demande : son prix dépend du projet.'],
+  ['En combien de temps ?', 'Le délai dépend du projet. Cheikh vous le donne avant de commencer.'],
+  ['Je n\'ai pas de belles photos. C\'est grave ?', 'Non. Envoyez ce que vous avez sur WhatsApp. Cheikh vous dit ce qui peut servir et ce qu\'il faut refaire.'],
+  ['Et si le résultat ne me plaît pas ?', '2 séries de modifications sont incluses dans le prix. Dites précisément ce que vous voulez changer.'],
+  ['Comment être sûr de payer la bonne personne ?', 'Payez seulement sur le numéro confirmé par Cheikh au 78 186 61 97. Ne donnez jamais votre code secret.'],
+  ['Que deviennent mes messages ici ?', 'Ils restent sur votre appareil. Cheikh ne les reçoit que si vous les envoyez sur WhatsApp.']
+];
+
 const ASTUCES = [
   'Filmez votre produit à la lumière du jour, près d\'une fenêtre : les couleurs sont plus belles et l\'image plus nette.',
   'Sur TikTok, tout se joue dans les 3 premières secondes : montrez tout de suite le produit ou posez une question.',

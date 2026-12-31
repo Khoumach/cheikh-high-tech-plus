@@ -151,3 +151,7 @@ dialog.paysage{width:min(94vw,900px)}
 @media(hover:hover){.promo:hover{border-color:#f5b814}}
 @media(max-height:680px){#vide .rond{width:56px;height:56px}#vide{gap:12px}}
 @media(max-width:350px){.promo{grid-template-columns:minmax(0,1fr) auto;padding-left:16px}.promo img{display:none}}
+/* le studio */
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px}
+.etapes{list-style:none;counter-reset:e;display:grid;gap:14px;padding:0;margin:0}.etapes li{counter-increment:e;display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 12px;line-height:1.45}.etapes li::before{content:counter(e);grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--plein);color:var(--surplein);font-weight:600;font-size:15px}.etapes b{font-weight:600;padding-top:4px}.etapes span{color:var(--doux);grid-column:2}
+#sfaq{border-top:1px solid var(--trait)}#sfaq details{border-bottom:1px solid var(--trait)}#sfaq summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:8px 2px;font-weight:600;line-height:1.35;cursor:pointer;list-style:none}#sfaq summary::-webkit-details-marker{display:none}#sfaq summary::after{content:"";width:9px;height:9px;flex:none;margin:-4px 6px 0 0;border:solid var(--doux);border-width:0 2px 2px 0;transform:rotate(45deg)}#sfaq details[open] summary::after{transform:rotate(-135deg);margin-top:4px}#sfaq p{padding:0 2px 16px;color:var(--doux)}
