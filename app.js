@@ -21,22 +21,34 @@ const garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } c
 
 /* ---------- vignettes et lecteur ---------- */
 const vignette = v => el('button', { class: 'vig', 'data-v': v[0], 'aria-label': 'Regarder : ' + v[2] }, el('i', {}, el('img', { src: 'p/' + v[0] + '.webp', alt: '', loading: 'lazy' }), ico('video-plein')), el('span', {}, v[2]));
-const visuel = a => el('button', { class: 'afv' + (a[2] ? ' large' : ''), 'data-a': a[0], 'aria-label': 'Agrandir : ' + a[1] }, el('img', { src: 'aff/' + a[0] + (a[2] ? '' : '_t') + '.webp', alt: '', loading: 'lazy' }), el('span', {}, a[1]));
+const SORTIES = VIDEOS.filter(v => !v[3] || Date.now() >= Date.parse(v[3]));
+const lisible = o => o.v && SORTIES.some(v => v[0] === o.v), attente = o => o.bientot || (o.v && !lisible(o));
+const oeuvre = id => PORTFOLIO.find(o => o.id === id);
+const tuile = (o, avecTexte = true) => el('button', { class: 'oeu', 'data-o': o.id, 'aria-label': (lisible(o) ? 'Regarder : ' : 'Agrandir : ') + o.t, style: '--r:' + o.r },
+  el('i', {}, el('img', { src: o.img, alt: '', loading: 'lazy' }), attente(o) ? el('em', {}, 'Bientôt') : lisible(o) ? ico('video-plein') : null), avecTexte ? el('span', {}, o.t.replace(/ ([!?:])/g, '\u00a0$1')) : null);
 const dlg = $('dlg');
-const montrer = (media, serie, titre, msg, large) => {
+const montrer = (media, serie, titre, msg, large, texte = '') => {
+  $('dd').textContent = texte; $('dd').hidden = !texte; $('dpas').hidden = true;
   $('media').replaceChildren(media); $('ds').textContent = serie; $('dt').textContent = titre; $('dwa').href = wa(BONJOUR + msg);
-  dlg.classList.toggle('paysage', !!large); dlg.showModal();
+  dlg.classList.toggle('paysage', !!large); if (!dlg.open) dlg.showModal();
+};
+const film = k => el('video', { src: 'v/' + k + '.mp4', poster: 'p/' + k + '.webp', controls: '', playsinline: '', preload: 'none' });
+/* ouvre une creation du portfolio ; L : creations a parcourir avec Precedent et Suivant */
+const ouvrir = (o, L) => {
+  const lire = lisible(o), m = lire ? film(o.v) : el('img', { src: o.img, alt: o.t }), i = L.indexOf(o);
+  montrer(m, o.cat.map(k => CATEGORIES[k]).join(' · ') + (attente(o) ? ' · Bientôt' : ''), o.t, 'j\'ai vu « ' + o.t + ' » dans votre portfolio. Je voudrais une création de ce style.', o.r < 1, o.d);
+  if (lire) m.play().catch(() => {});
+  if (L.length > 1) { $('dpas').hidden = false; $('dnum').textContent = (i + 1) + ' / ' + L.length; $('dprec').onclick = () => ouvrir(L[(i - 1 + L.length) % L.length], L); $('dsuiv').onclick = () => ouvrir(L[(i + 1) % L.length], L); }
 };
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-v].vig'), c = e.target.closest('[data-a]');
+  const b = e.target.closest('[data-v].vig'), c = e.target.closest('[data-o]');
   if (b) {
     const v = VIDEOS.find(x => x[0] === b.dataset.v);
-    const film = el('video', { src: 'v/' + v[0] + '.mp4', poster: 'p/' + v[0] + '.webp', controls: '', playsinline: '', preload: 'none' });
-    montrer(film, SERIES[v[1]], v[2], 'j\'ai vu « ' + v[2] + ' » dans votre application. Je voudrais une vidéo de ce style.');
-    film.play().catch(() => {});
+    const f = film(v[0]);
+    montrer(f, SERIES[v[1]], v[2], 'j\'ai vu « ' + v[2] + ' » dans votre application. Je voudrais une vidéo de ce style.');
+    f.play().catch(() => {});
   } else if (c) {
-    const a = AFFICHES.find(x => x[0] === c.dataset.a);
-    montrer(el('img', { src: 'aff/' + a[0] + '.webp', alt: a[1] }), 'Affiche', a[1], 'j\'ai vu « ' + a[1] + ' » dans votre application. Je voudrais une affiche de ce style.', a[2]);
+    const mur = c.closest('#mur, #phare'); ouvrir(oeuvre(c.dataset.o), mur ? choix() : [...c.parentNode.querySelectorAll('[data-o]')].map(x => oeuvre(x.dataset.o)));
   }
 });
 dlg.addEventListener('close', () => $('media').replaceChildren());
@@ -48,13 +60,24 @@ const plat = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '
 let serie = 'tout';
 const dessinerVideos = () => {
   const mots = plat($('cherche').value).split(/\s+/).filter(Boolean);
-  const L = VIDEOS.filter(v => (serie === 'tout' || v[1] === serie) && mots.every(m => plat(v[2] + ' ' + SERIES[v[1]]).includes(m)));
+  const L = SORTIES.filter(v => (serie === 'tout' || v[1] === serie) && mots.every(m => plat(v[2] + ' ' + SERIES[v[1]]).includes(m)));
   $('grille').replaceChildren(...L.map(vignette)); $('rien').hidden = L.length > 0;
   $('series').replaceChildren(...[['tout', 'Tout'], ...Object.entries(SERIES)].map(([k, n]) => el('button', { 'aria-pressed': String(k === serie), onclick: () => { serie = k; dessinerVideos(); } }, n)));
 };
 $('cherche').addEventListener('input', dessinerVideos); dessinerVideos();
-$('grilleAff').replaceChildren(...AFFICHES.map(visuel));
-$('une').replaceChildren(...VIDEOS.slice(0, 6).map(vignette));
+let categorie = 'tout';
+const choix = () => PORTFOLIO.filter(o => categorie === 'tout' || o.cat.includes(categorie));
+/* mur d'images : chaque creation va dans la colonne la plus courte, l'ordre du portfolio est garde */
+const dessinerMur = () => {
+  $('cats').replaceChildren(...[['tout', 'Tout'], ...Object.entries(CATEGORIES)].map(([k, n]) => el('button', { 'aria-pressed': String(k === categorie), onclick: () => { categorie = k; dessinerMur(); } }, n)));
+  const n = innerWidth < 640 ? 2 : innerWidth < 1100 ? 3 : 4, cols = Array.from({ length: n }, () => ({ h: 0, e: el('div', { class: 'col' }) }));
+  $('phare').hidden = categorie !== 'tout';
+  for (const o of choix().slice(categorie === 'tout' ? 1 : 0)) { const c = cols.reduce((a, b) => b.h < a.h - .01 ? b : a); c.e.append(tuile(o)); c.h += o.r + .22; }
+  $('mur').replaceChildren(...cols.map(c => c.e));
+};
+$('phare').replaceChildren(tuile(PORTFOLIO[0])); dessinerMur();
+let largeur = innerWidth; addEventListener('resize', () => { if (innerWidth !== largeur) { largeur = innerWidth; dessinerMur(); } });
+$('une').replaceChildren(...['services3d', 'omzo', 'miniature', 'kane', 'keurmassar', 'oeufs', 'bissap', 'fouta'].map(k => tuile(oeuvre(k), false)));
 const lienCommande = s => wa(BONJOUR + 'je suis intéressé(e) par : ' + s.nom + ' (' + cfa(s.prix).replace(/\u00a0/g, ' ') + ').');
 const commander = s => el('a', { class: 'btn', href: lienCommande(s), target: '_blank', rel: 'noopener', 'aria-label': 'Commander : ' + s.nom }, 'Commander');
 $('packs').replaceChildren(...SERVICES.filter(s => s.pack).map(s => el('article', {}, el('h2', {}, s.nom, el('em', {}, '− ' + cfa(s.avant - s.prix))),
@@ -62,8 +85,40 @@ $('packs').replaceChildren(...SERVICES.filter(s => s.pack).map(s => el('article'
 $('services').replaceChildren(...SERVICES.filter(s => !s.pack).map(s => el('article', {}, el('h2', {}, s.nom), el('b', {}, cfa(s.prix)), commander(s), el('p', {}, s.txt))));
 document.querySelectorAll('.regles li').forEach(li => li.prepend(ico('ok')));
 
+/* ---------- paiement en ligne ---------- */
+const MOYENS = PAIEMENT.filter(m => m.lien || m.numero), paieOk = MOYENS.length > 0;
+document.querySelectorAll('[data-paie]').forEach(e => { e.hidden = !paieOk; });
+const lienMontant = (m, n) => { const u = new URL(m.lien); if (u.hostname === 'pay.wave.com') u.searchParams.set('amount', n); return u.href; };
+const paie = { part: 'acompte', moyen: '' };
+const calculPaie = () => {
+  const s = svc($('pserv').value), saisi = parseInt($('pmont').value.replace(/\D/g, ''), 10) || 0;
+  return { s, n: s ? (paie.part === 'acompte' ? s.prix / 2 : s.prix) : saisi };
+};
+const dessinerPaie = () => {
+  const { s, n } = calculPaie(), bon = n >= 100 && n <= 2000000;
+  $('pautre').hidden = !!s; $('ppart').hidden = !s;
+  for (const b of $('ppart').children) b.setAttribute('aria-checked', String(b.dataset.p === paie.part));
+  $('plib').textContent = s ? (paie.part === 'acompte' ? 'Acompte à payer' : 'Total à payer') : 'À payer'; $('psomme').textContent = bon ? cfa(n) : '…';
+  $('pmoyens').replaceChildren(...MOYENS.map(m => {
+    const pris = () => { paie.moyen = m.nom_moyen; dessinerFini(); };
+    const qui = m.nom ? el('small', {}, 'Nom à vérifier : ', el('b', {}, m.nom)) : null;
+    if (m.lien) return el('div', { class: 'moyen' }, el('a', { class: 'btn ' + m.id, target: '_blank', rel: 'noopener', onclick: pris, ...(bon ? { href: lienMontant(m, n) } : { 'aria-disabled': 'true' }) }, 'Payer avec ' + m.nom_moyen), qui);
+    return el('div', { class: 'moyen num' }, el('p', {}, 'Avec ', el('b', {}, m.nom_moyen), ' : envoyez ', el('b', {}, bon ? cfa(n) : 'le montant'), ' au'), el('div', {}, el('strong', {}, m.numero), el('button', { type: 'button', class: 'btn ' + m.id, onclick: () => { pris(); const d = m.numero.replace(/\s/g, ''); (navigator.clipboard ? navigator.clipboard.writeText(d) : Promise.reject()).then(() => dire('Numéro copié')).catch(() => dire('Copie impossible : notez le numéro')); } }, 'Copier')), qui);
+  }));
+  dessinerFini();
+};
+const dessinerFini = () => {
+  const { s, n } = calculPaie();
+  $('pfini').href = wa(BONJOUR + 'je viens de payer ' + (n ? cfa(n).replace(/\u00a0/g, ' ') : '') + (paie.moyen ? ' par ' + paie.moyen : '') + '.\nPour : ' + (s ? s.nom + (paie.part === 'acompte' ? ' (acompte de 50 %)' : ' (total)') : 'montant convenu ensemble') + '\nJe vous envoie la capture du reçu.');
+};
+$('pserv').replaceChildren(...SERVICES.map(s => el('option', { value: s.id }, s.nom + ' : ' + cfa(s.prix))), el('option', { value: 'autre' }, 'Autre montant'));
+$('pserv').addEventListener('change', dessinerPaie); $('pmont').addEventListener('input', dessinerPaie);
+$('ppart').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { paie.part = b.dataset.p; dessinerPaie(); } });
+if (paieOk) dessinerPaie();
+const allerPayer = id => { $('pserv').value = id || SERVICES[0].id; paie.part = 'acompte'; dessinerPaie(); location.hash = 'payer'; };
+
 /* ---------- l'assistant : reponses preparees ---------- */
-const IDEES = [['Voir les tarifs', 'prix'], ['Commander', 'panier'], ['Voir des vidéos', 'video'], ['Une astuce', 'idee'], ['Voir les affiches', 'image']];
+const IDEES = [['Voir les tarifs', 'prix'], ['Commander', 'panier'], ['Voir le portfolio', 'image'], ['Voir des vidéos', 'video'], ['Une astuce', 'idee']];
 const SUITE = ['Commander', 'Voir les tarifs', 'Une astuce', 'Parler à Cheikh'];
 let astuce = lire('cht.astuce', 0);
 /* petites fautes de frappe acceptees : une lettre de difference pour les mots de 5 lettres et plus */
@@ -75,6 +130,7 @@ const proche = (a, b) => {
 const contient = (t, liste) => { const m = t.split(/[^a-z0-9]+/).filter(Boolean); return liste.split(' ').some(k => k.includes('_') ? t.includes(k.replace(/_/g, ' ')) : m.some(x => proche(x, k) || (k.length > 4 && x.startsWith(k)))); };
 const CLES = [['lancement', 'lancement lancer demarrer'], ['visibilite', 'visibilite'], ['dessin', 'dessin dessiner dessins croquis portrait'], ['affiche', 'affiche affiches flyer visuel poster depliant'], ['branding', 'branding logo logos etiquette etiquettes marque identite'], ['video', 'video videos pub pubs publicite clip spot film']];
 const trouver = t => { const k = CLES.find(([, m]) => contient(t, m)); return k && svc(k[0]); };
+const AFF = PORTFOLIO.filter(o => o.cat.includes('affiche')).map(o => o.id);
 const T = t => ({ t }), WAB = (nom, msg) => ({ wa: [nom, BONJOUR + msg] });
 const fiche = s => T('**' + s.nom + ' : ' + cfa(s.prix) + '**' + (s.avant ? ' au lieu de ' + cfa(s.avant) : '') + '\n' + s.txt + (s.pack ? '\nDedans : ' + s.pack.map(x => x[0].toLowerCase() + x.slice(1)).join(', ') + '.' : ''));
 const ouvrirCommande = (c, s) => {
@@ -89,14 +145,14 @@ const repondre = (c, brut) => {
     if (c.cmd.pas === 1) { if (s) return ouvrirCommande(c, s); c.cmd = null; const autre = t !== 'autre demande' && repondre(c, brut); if (autre && !autre.inconnu) return autre; c.cmd = { pas: 2, s: brut }; return { b: [T('C\'est noté.\n\nDécrivez votre projet en quelques mots : le produit, le message, la date souhaitée.')], s: ['Annuler'] }; }
     if (c.cmd.pas === 2) { c.cmd.d = brut; c.cmd.pas = 3; return { b: [T('Dernière question : quel est votre nom, ou celui de votre entreprise ?')], s: ['Annuler'] }; }
     const m = 'je souhaite commander.\nNom : ' + brut + '\nService : ' + c.cmd.s + '\nProjet : ' + c.cmd.d, r = c.cmd; c.cmd = null;
-    return { b: [T('Merci ' + brut + ' ! Votre demande est prête :\n\n**Service** : ' + r.s + '\n**Projet** : ' + r.d + '\n\nTouchez le bouton pour l\'envoyer à Cheikh. Vous pourrez ajouter vos photos dans WhatsApp.'), WAB('Envoyer sur WhatsApp', m)], s: ['Voir les tarifs', 'Voir des vidéos'] };
+    return { b: [T('Merci ' + brut + ' ! Votre demande est prête :\n\n**Service** : ' + r.s + '\n**Projet** : ' + r.d + '\n\nTouchez le bouton pour l\'envoyer à Cheikh. Vous pourrez ajouter vos photos dans WhatsApp.'), WAB('Envoyer sur WhatsApp', m), ...(paieOk && SERVICES.some(x => x.nom === r.s) ? [T('Quand Cheikh a confirmé, vous pouvez payer l\'acompte ici.'), { payer: SERVICES.find(x => x.nom === r.s).id }] : [])], s: ['Voir les tarifs', 'Voir des vidéos'] };
   }
   const salut = contient(t, 'salam bonjour bonsoir salut hello coucou nanga_def asalamalekum assalamu'), bienvenue = { b: [T('Bonjour et bienvenue ! Je peux vous donner les tarifs, préparer votre commande ou vous montrer nos créations. Que voulez-vous ?')], s: IDEES.map(i => i[0]) };
   if (salut && t.split(/\s+/).length < 4 && !s) return bienvenue;
   if (contient(t, 'parler appeler contacter humain whatsapp numero telephone')) return contact();
   if (contient(t, 'chatgpt gpt robot ia intelligence_artificielle')) return { b: [T('Non, je ne suis pas ChatGPT. Je suis l\'assistant automatique de CHEIKH HIGH-TECH PLUS : mes réponses sont préparées par le studio. Pour une vraie discussion, Cheikh vous répond sur WhatsApp.'), WAB('Écrire à Cheikh', 'je viens de votre application.')], s: SUITE };
   if (contient(t, 'astuce astuces conseil conseils idee idees')) { const a = ASTUCES[astuce % ASTUCES.length]; garder('cht.astuce', ++astuce); return { b: [T(a)], s: ['Une autre astuce', 'Commander', 'Voir les tarifs'] }; }
-  if (contient(t, 'paiement payer paye acompte avance wave orange_money virement')) return { b: [T('Pour démarrer, vous versez un **acompte de 50 %** par Wave ou Orange Money. Le reste se règle avec Cheikh.\n\nNe payez que sur le numéro confirmé par Cheikh au 78 186 61 97.')], s: ['Commander', 'Voir les tarifs', 'Parler à Cheikh'] };
+  if (contient(t, 'paiement payer paye acompte avance wave orange_money virement')) return { b: [T('Pour démarrer, vous versez un **acompte de 50 %** par Wave ou Orange Money. Le reste se règle avec Cheikh.' + (paieOk ? '' : '\n\nNe payez que sur le numéro confirmé par Cheikh au 78 186 61 97.')), paieOk ? { payer: s ? s.id : SERVICES[0].id } : null].filter(Boolean), s: ['Commander', 'Voir les tarifs', 'Parler à Cheikh'] };
   if (contient(t, 'modification modifications modifier retouche retouches corriger changer')) return { b: [T('Oui : **2 séries de modifications** sont incluses dans le prix.')], s: ['Commander', 'Voir les tarifs'] };
   if (contient(t, 'delai delais quand combien_de_temps urgent urgence')) return { b: [T('Le délai dépend du projet. Cheikh vous le confirme sur WhatsApp avant de commencer.'), WAB('Demander le délai', 'quel est le délai pour mon projet ?')], s: ['Commander', 'Voir les tarifs'] };
   if (contient(t, 'livraison livrer livrez ville region dakar thies touba adresse situe ou_etes ou_se_trouve distance')) return { b: [T('Le studio travaille **à distance, partout au Sénégal**. Vous recevez vos fichiers sur votre téléphone : pas besoin de vous déplacer.')], s: ['Commander', 'Voir les tarifs'] };
@@ -105,10 +161,14 @@ const repondre = (c, brut) => {
   if (contient(t, 'prix tarif tarifs combien cout coute cher budget niata nata')) return s ? { b: [fiche(s)], s: ['Commander : ' + s.nom, 'Voir les tarifs', 'Paiement'] } : { b: [T('Voici nos tarifs. Touchez un service pour le commander.'), { prix: 1 }, T('Acompte de 50 % pour démarrer, 2 séries de modifications incluses.')], s: ['Paiement', 'Délais', 'Parler à Cheikh'] };
   if (contient(t, 'installer installation telecharger ecran_d_accueil')) return { b: [T('Pour garder l\'application sur votre téléphone :\n\n**iPhone** : dans Safari, touchez Partager, puis « Sur l\'écran d\'accueil ».\n**Android** : dans Chrome, touchez le menu ⋮, puis « Ajouter à l\'écran d\'accueil ».')], s: SUITE };
   const voir = contient(t, 'voir montre montrer regarder exemple exemples realisation realisations portfolio travaux');
-  if (contient(t, 'affiche affiches flyer visuel visuels') && voir) return { b: [T('Voici des visuels du studio. Touchez pour agrandir.'), { aff: AFFICHES.map(a => a[0]) }], s: ['Commander : Affiche', 'Voir des vidéos'] };
+  if (contient(t, 'portfolio porto_folio porto realisation realisations travaux creation creations') || (voir && contient(t, 'logo logos exemple exemples')) || (contient(t, '3d') && !s)) {
+    const k = contient(t, 'logo logos') ? 'logo' : contient(t, '3d') ? '3d' : contient(t, 'affiche affiches') ? 'affiche' : '';
+    return { b: [T('Voici des créations du studio. Touchez pour ouvrir.'), { porto: PORTFOLIO.slice(1).filter(o => !k || o.cat.includes(k)).slice(0, 9).map(o => o.id) }, { aller: ['portfolio', 'Ouvrir tout le portfolio'] }], s: ['Commander', 'Voir les tarifs', 'Voir des vidéos'] };
+  }
+  if (contient(t, 'affiche affiches flyer visuel visuels') && voir) return { b: [T('Voici des affiches du studio. Touchez pour agrandir.'), { porto: AFF }], s: ['Commander : Affiche', 'Voir le portfolio'] };
   const ser = [['rel', 'religieux religieuse religieuses religion serigne cheikh_ahmadou bamba tidjane touba mouride'], ['tuto', 'tuto tutos tutoriel'], ['hip', 'rap hip_hop hiphop galsen'], ['loc', 'commune communes maire maires'], ['myth', 'mythe legende'], ['hist', 'histoire personnalite personnalites documentaire documentaires sonko']].find(([, m]) => contient(t, m));
-  if (voir || ser) { const L = ser ? VIDEOS.filter(v => v[1] === ser[0]) : VIDEOS.slice(0, 6); return { b: [T(ser ? 'Voici la série **' + SERIES[ser[0]] + '**.' : 'Voici quelques vidéos du studio. Touchez pour regarder.'), { vid: L.map(v => v[0]) }], s: ['Toutes les vidéos', 'Commander : Vidéo pub', 'Voir les affiches'] }; }
-  if (s) return { b: [fiche(s), s.id === 'video' ? { vid: VIDEOS.filter(v => v[1] === 'pub' || v[1] === 'demo').map(v => v[0]) } : s.id === 'affiche' || s.id === 'visibilite' ? { aff: AFFICHES.map(a => a[0]) } : null].filter(Boolean), s: ['Commander : ' + s.nom, 'Voir les tarifs'] };
+  if (voir || ser) { const L = ser ? SORTIES.filter(v => v[1] === ser[0]) : SORTIES.slice(0, 7); return { b: [T(ser ? 'Voici la série **' + SERIES[ser[0]] + '**.' : 'Voici quelques vidéos du studio. Touchez pour regarder.'), { vid: L.map(v => v[0]) }], s: ['Toutes les vidéos', 'Commander : Vidéo pub', 'Voir le portfolio'] }; }
+  if (s) return { b: [fiche(s), s.id === 'video' ? { vid: SORTIES.filter(v => v[1] === 'pub' || v[1] === 'demo').map(v => v[0]) } : s.id === 'affiche' || s.id === 'visibilite' ? { porto: AFF } : s.id === 'branding' ? { porto: PORTFOLIO.filter(o => o.cat.includes('logo')).map(o => o.id) } : null].filter(Boolean), s: ['Commander : ' + s.nom, 'Voir les tarifs'] };
   if (contient(t, 'cheikh contact')) return contact();
   if (contient(t, 'studio fondateur qui_etes qui_es presentation service services')) return { b: [T('**CHEIKH HIGH-TECH PLUS** est un studio créatif digital qui travaille à distance depuis le Sénégal. Fondateur et directeur créatif : Cheikh High-Tech.\n\nVidéos pub, affiches, logos, étiquettes, dessins et documentaires animés.')], s: SUITE };
   if (contient(t, 'merci jerejef jarajef')) return { b: [T('Avec plaisir ! Je reste là si vous avez une autre question.')], s: SUITE };
@@ -127,7 +187,9 @@ const bloc = b => {
   if (b.t !== undefined) { const p = el('p'); texte(p, b.t); return p; }
   if (b.prix) return el('div', { class: 'liste' }, ...SERVICES.map(s => el('button', { onclick: () => envoyer('Commander : ' + s.nom) }, el('b', {}, s.nom), el('small', {}, s.pack ? s.pack.map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x).join(' + ') : s.txt), el('i', {}, cfa(s.prix)))));
   if (b.vid) return el('div', { class: 'bande' }, ...b.vid.map(k => VIDEOS.find(v => v[0] === k)).filter(Boolean).map(vignette));
-  if (b.aff) return el('div', { class: 'bande' }, ...b.aff.map(k => AFFICHES.find(a => a[0] === k)).filter(Boolean).map(visuel));
+  if (b.porto || b.aff) return el('div', { class: 'bande' }, ...(b.porto || b.aff).map(oeuvre).filter(Boolean).map(o => tuile(o)));
+  if (b.aller) return el('a', { class: 'btn', href: '#' + b.aller[0] }, b.aller[1]);
+  if (b.payer) return paieOk ? el('button', { class: 'btn', onclick: () => allerPayer(b.payer) }, ico('carte'), 'Payer en ligne') : el('span');
   if (b.wa) return el('a', { class: 'btn wa', href: wa(b.wa[1]), target: '_blank', rel: 'noopener' }, ico('wa'), b.wa[0]);
   return el('span');
 };
@@ -217,10 +279,10 @@ $('theme').addEventListener('click', () => { const k = Object.keys(THEMES); th =
 
 /* ---------- navigation ---------- */
 let page = 'accueil';
-const PAGES = ['accueil', 'videos', 'affiches', 'tarifs'];
+const PAGES = ['accueil', 'portfolio', 'videos', 'tarifs', ...(paieOk ? ['payer'] : [])];
 const aller = p => { if (p === 'accueil' && !location.hash) router(); else if (location.hash === '#' + p) router(); else location.hash = p; };
 const router = () => {
-  const h = location.hash.slice(1); page = PAGES.includes(h) ? h : 'accueil';
+  const h = location.hash.slice(1).replace(/^affiches$/, 'portfolio'); page = PAGES.includes(h) ? h : 'accueil';
   document.querySelectorAll('main[data-v]').forEach(m => { m.hidden = m.dataset.v !== page; });
   document.querySelectorAll('nav [data-n]').forEach(a => { a.classList.toggle('on', a.dataset.n === page); if (a.dataset.n === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (document.body.classList.contains('menu')) menu(false); historique(); if (page === 'accueil' && c.m.length) enBas();
