@@ -50,8 +50,8 @@
  </div>
  <nav>
   <button id="nouv" class="li"><svg><use href="#i-plume"/></svg>Nouvelle discussion</button>
+  <a class="li" href="#portfolio" data-n="portfolio"><svg><use href="#i-image"/></svg>Portfolio</a>
   <a class="li" href="#videos" data-n="videos"><svg><use href="#i-video"/></svg>Vidéos</a>
-  <a class="li" href="#affiches" data-n="affiches"><svg><use href="#i-image"/></svg>Affiches</a>
   <a class="li" href="#tarifs" data-n="tarifs"><svg><use href="#i-prix"/></svg>Services et tarifs</a>
   <a class="li" href="#payer" data-n="payer" data-paie hidden><svg><use href="#i-carte"/></svg>Payer en ligne</a>
  </nav>
@@ -101,10 +101,12 @@
   <p id="rien" class="sous" hidden>Aucune vidéo ne correspond. Essayez un autre mot.</p>
  </main>
 
- <main class="vue" data-v="affiches" hidden>
-  <h1>Affiches</h1>
-  <p class="sous">Visuels créés pour la marque CHEIKH HIGH-TECH PLUS. Touchez pour agrandir.</p>
-  <div class="grille" id="grilleAff"></div>
+ <main class="vue" data-v="portfolio" hidden>
+  <h1>Portfolio</h1>
+  <p class="sous">Affiches, logos, pubs et mondes en 3D créés par le studio. Touchez une création pour l'ouvrir.</p>
+  <div id="phare"></div>
+  <div class="puces" id="cats" role="toolbar" aria-label="Filtrer par catégorie"></div>
+  <div id="mur"></div>
  </main>
 
  <main class="vue" data-v="tarifs" hidden>
@@ -132,7 +134,7 @@
  </main>
 </div>
 
-<dialog id="dlg" aria-labelledby="dt"><button class="ic x" id="dx" aria-label="Fermer"><svg><use href="#i-x"/></svg></button><div id="media"></div><div class="leg"><small id="ds"></small><h2 id="dt"></h2><a class="btn wa" id="dwa" href="https://wa.me/221781866197" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Je veux la même</a></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><button class="ic x" id="dx" aria-label="Fermer"><svg><use href="#i-x"/></svg></button><div id="media"></div><div class="leg"><small id="ds"></small><h2 id="dt"></h2><p id="dd" hidden></p><a class="btn wa" id="dwa" href="https://wa.me/221781866197" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Je veux la même</a><div class="pas" id="dpas" hidden><button id="dprec">Précédent</button><span id="dnum"></span><button id="dsuiv">Suivant</button></div></div></dialog>
 <div id="toast" role="status" hidden></div>
 
 <noscript><p style="padding:20px">CHEIKH HIGH-TECH PLUS, studio créatif digital au Sénégal. Vidéo pub 20 000 F, affiche 10 000 F, logo ou étiquette 5 000 F, dessin 2 000 F. WhatsApp : 78 186 61 97.</p></noscript>
